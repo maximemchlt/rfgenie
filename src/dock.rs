@@ -147,6 +147,20 @@ fn setting<'a>(toml: &'a str, name: &str) -> Option<&'a str> {
     toml.lines().find_map(|l| l.strip_prefix(name)?.trim_start().strip_prefix('=').map(str::trim))
 }
 
+/// Whether minimized windows fly to the dock already: that is Windows' own animation, which rustyfiles points at the icon (from 1.1.6 on,
+/// on unless it is turned off). Two at once would be one too many.
+pub fn has_flight() -> bool {
+    let mut windows = ANIMATIONINFO { cbSize: size_of::<ANIMATIONINFO>() as u32, ..Default::default() };
+    let _ = unsafe { SystemParametersInfoW(SPI_GETANIMATION, windows.cbSize, Some((&raw mut windows).cast()), Default::default()) };
+    // (for tests, which leave Windows' settings alone)
+    let animates = windows.iMinAnimate != 0 || cfg!(debug_assertions) && std::env::var_os("RFGENIE_ANIMATES").is_some();
+    animates && flight_is_on(config("settings.toml").as_deref())
+}
+
+fn flight_is_on(toml: Option<&str>) -> bool {
+    toml.is_some_and(|t| setting(t, "dock_minimize_flight") != Some("false"))
+}
+
 /// The centre of icon `ix` from the middle of the island, logical px, for a glass `width` wide. `None`: no such app icon.
 /// The width is only used to count the icons: the pointer on the dock grows them a little.
 fn icon_offset(ix: usize, width: f32, places: usize) -> Option<f32> {
@@ -224,6 +238,14 @@ mod tests {
         assert_eq!(icon_offset(6, width, 2), None, "the recycle bin is not an app");
         assert_eq!(icon_offset(0, width + 20.0, 2), icon_offset(0, width, 2), "grown under the pointer");
         assert_eq!(icon_offset(0, 0.0, 2), None);
+    }
+
+    #[test]
+    fn the_docks_own_flight_is_seen() {
+        assert!(flight_is_on(Some("dock_size = 1.0\ndock_minimize_flight = true\n")));
+        assert!(!flight_is_on(Some("dock_minimize_flight = false\r\ndock_size = 1.0")));
+        assert!(flight_is_on(Some("dock_size = 1.0")), "on where nothing is said");
+        assert!(!flight_is_on(None), "no rustyfiles");
     }
 
     #[test]

@@ -27,6 +27,8 @@
  "Turn all on": "Tout activer",
  "Turn all off": "Tout désactiver",
  "No effect by that name.": "Aucun effet de ce nom.",
+ "Minimized windows are left to rustyfiles": "Les fenêtres réduites sont laissées à rustyfiles",
+ "Its Dock animates them itself. For the effects here, turn off “Minimised windows fly toward the Dock” in rustyfiles' Dock settings.": "Son Dock les anime lui-même. Pour avoir les effets d'ici, désactivez « Les fenêtres réduites volent vers le Dock » dans les réglages du Dock de rustyfiles.",
  "When a window arrives": "Quand une fenêtre arrive",
  "For all profiles.": "Pour tous les profils.",
  "Animate a returning window": "Animer le retour d'une fenêtre",

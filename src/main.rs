@@ -244,6 +244,8 @@ impl State {
     fn fly(&mut self, hwnd: HWND, about: &About, picture: &ID3D11ShaderResourceView, moment: Moment, like: Option<usize>, cloak: Option<Cloak>) -> Result<Option<usize>> {
         let chosen = match about.preview {
             Some(e) => Some((e, self.store.active)),
+            // (those are the dock's while it animates them itself)
+            None if matches!(moment, Moment::Minimize | Moment::Restore) && dock::has_flight() => None,
             None => self.store.choose(moment, &about.app.name(), about.dialog, like, effects::chance()),
         };
         let Some((effect, at)) = chosen else { return Ok(None) };
@@ -312,7 +314,7 @@ impl State {
         veil::lift(hwnd);
         let Some(place) = place(hwnd) else { return Ok(()) };
         let Away { mut about, picture, effect, minimized, .. } = self.away.remove(i);
-        if !self.store.reopen {
+        if !self.store.reopen || minimized && about.preview.is_none() && dock::has_flight() {
             return Ok(());
         }
         // (it is on the screen already: every moment counts. Where it cannot be hidden it is simply there)

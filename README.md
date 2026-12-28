@@ -16,6 +16,9 @@ matrix, broken glass, portal, T-Rex...). They play when a window is minimized or
 ## What to know
 
 - Needs Windows 11. The dock is expected at the bottom of the screen; without it the genie goes to the bottom middle.
+- rustyfiles has its own animation for minimized windows ("Minimised windows fly toward the Dock", on at first). While it plays, rfgenie
+  leaves minimizing and restoring to it, and says so in its settings; closing and opening keep their effects. It counts as playing when
+  Windows' own window animations are on too, as it is made of them.
 - The windows used last are pictured while they are in front, so that a closed one can still be shown. The pictures stay in the
   graphics card's memory; one of the screen, taken as a program makes a new window, is in memory for a second at most. Nothing is saved,
   and nothing is sent. rfgenie never uses the network (its menu opens links in the browser).

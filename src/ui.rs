@@ -535,6 +535,9 @@ impl Settings {
             }
         });
         ui.add_space(12.0);
+        if crate::dock::has_flight() {
+            card(ui, &look, |ui| row(ui, &look, EDGE, "Minimized windows are left to rustyfiles", "Its Dock animates them itself. For the effects here, turn off “Minimised windows fly toward the Dock” in rustyfiles' Dock settings.", 0.0, |_| {}));
+        }
         let found = self.found();
         if found.is_empty() {
             ui.vertical_centered(|ui| ui.label(egui::RichText::new(tr("No effect by that name.")).font(plain(14.0)).color(look.dim)));
