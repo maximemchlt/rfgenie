@@ -199,6 +199,13 @@ impl Store {
         std::fs::rename(new, file)
     }
 
+    /// New windows are kept unseen only if some effect waits for them.
+    pub fn veil(&self) {
+        let any = self.profiles.iter().any(|p| (0..effects().len()).any(|e| p.enabled(e)));
+        crate::veil::ON.store(self.open && any, Relaxed);
+        crate::veil::DIALOGS.store(self.dialogs(), Relaxed);
+    }
+
     /// Whether any profile has something for dialogs: they are not followed for nothing.
     pub fn dialogs(&self) -> bool {
         self.profiles.iter().any(|p| p.number(WINDOW) != 1.0 && (0..effects().len()).any(|e| p.enabled(e)))

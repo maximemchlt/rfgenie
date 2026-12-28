@@ -16,7 +16,7 @@ use windows::Win32::Graphics::Direct3D11::*;
 use windows::Win32::Graphics::DirectComposition::*;
 use windows::Win32::Graphics::Dxgi::Common::*;
 use windows::Win32::Graphics::Dxgi::*;
-use windows::Win32::Graphics::Gdi::HMONITOR;
+use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::WinRT::Direct3D11::{CreateDirect3D11DeviceFromDXGIDevice, IDirect3DDxgiInterfaceAccess};
 use windows::Win32::System::WinRT::Graphics::Capture::IGraphicsCaptureItemInterop;
@@ -73,8 +73,9 @@ impl Capture {
         self.last.is_some()
     }
 
-    /// Takes over the newest picture. Called ten times a second: the pool then fills only that often.
-    pub fn poll(&mut self, gpu: &Gpu) -> Result<()> {
+    /// Takes over the newest picture. Called ten times a second: the pool then fills only that often. Whether there was one.
+    pub fn poll(&mut self, gpu: &Gpu) -> Result<bool> {
+        let mut new = false;
         while let Ok(frame) = self.pool.TryGetNextFrame() {
             let size = frame.ContentSize()?;
             if size != self.size && size.Width > 0 && size.Height > 0 {
@@ -85,8 +86,9 @@ impl Capture {
                 break;
             }
             self.last = Some(frame);
+            new = true;
         }
-        Ok(())
+        Ok(new)
     }
 
     /// A copy of the newest picture, with smaller versions for when it shrinks.
@@ -121,6 +123,33 @@ impl Capture {
 impl Drop for Capture {
     fn drop(&mut self) {
         self.stop();
+    }
+}
+
+/// This part of the screen as it is now, some 10 ms, or 80 while a program starts. (To start a capture takes 100 ms.)
+pub fn grab(r: RECT) -> Result<Vec<u32>> {
+    let (width, height) = (r.right - r.left, r.bottom - r.top);
+    unsafe {
+        let screen = GetDC(None);
+        let dc = CreateCompatibleDC(Some(screen));
+        let info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: width, biHeight: -height, biPlanes: 1, biBitCount: 32, ..Default::default() },
+            ..Default::default()
+        };
+        let mut bits = std::ptr::null_mut();
+        let pixels = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0).and_then(|bitmap| {
+            let before = SelectObject(dc, bitmap.into());
+            let done = BitBlt(dc, 0, 0, width, height, Some(screen), r.left, r.top, SRCCOPY).map(|_| {
+                let _ = GdiFlush();
+                std::slice::from_raw_parts(bits.cast::<u32>(), (width * height) as usize).to_vec()
+            });
+            SelectObject(dc, before);
+            let _ = DeleteObject(bitmap.into());
+            done
+        });
+        let _ = DeleteDC(dc);
+        ReleaseDC(None, screen);
+        pixels
     }
 }
 
@@ -260,6 +289,33 @@ impl Gpu {
     /// A whole screen, without the overlay (see [`Gpu::unseen`]).
     pub fn capture_screen(&self, monitor: HMONITOR) -> Result<Capture> {
         self.start(unsafe { windows::core::factory::<GraphicsCaptureItem, IGraphicsCaptureItemInterop>()?.CreateForMonitor(monitor)? })
+    }
+
+    /// The part `r` of a picture of the screen `of`, screen px.
+    pub fn still(&self, pixels: &[u32], of: RECT, r: RECT) -> Result<ID3D11ShaderResourceView> {
+        let wide = (of.right - of.left) as usize;
+        let start = (r.top - of.top) as usize * wide + (r.left - of.left) as usize;
+        if r.left < of.left || r.top < of.top || r.right > of.right || r.bottom > of.bottom || r.right <= r.left || r.bottom <= r.top || pixels.len() < wide * (of.bottom - of.top) as usize {
+            return Err(E_INVALIDARG.into());
+        }
+        let desc = D3D11_TEXTURE2D_DESC {
+            Width: (r.right - r.left) as u32,
+            Height: (r.bottom - r.top) as u32,
+            MipLevels: 1,
+            ArraySize: 1,
+            // (what GDI leaves there is no transparency)
+            Format: DXGI_FORMAT_B8G8R8X8_UNORM,
+            SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+            BindFlags: D3D11_BIND_SHADER_RESOURCE.0 as u32,
+            ..Default::default()
+        };
+        let data = D3D11_SUBRESOURCE_DATA { pSysMem: pixels[start..].as_ptr().cast(), SysMemPitch: wide as u32 * 4, ..Default::default() };
+        let (mut tex, mut view) = (None, None);
+        unsafe {
+            self.device.CreateTexture2D(&desc, Some(&data), Some(&mut tex))?;
+            self.device.CreateShaderResourceView(tex.as_ref().unwrap(), None, Some(&mut view))?;
+        }
+        Ok(view.unwrap())
     }
 
     /// Whether captures of the screen, anyone's, leave the overlay out.

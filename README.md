@@ -17,10 +17,13 @@ matrix, broken glass, portal, T-Rex...). They play when a window is minimized or
 
 - Needs Windows 11. The dock is expected at the bottom of the screen; without it the genie goes to the bottom middle.
 - The windows used last are pictured while they are in front, so that a closed one can still be shown. The pictures stay in the
-  graphics card's memory: nothing is saved, and nothing is sent. rfgenie never uses the network (its menu opens links in the browser).
+  graphics card's memory; one of the screen, taken as a program makes a new window, is in memory for a second at most. Nothing is saved,
+  and nothing is sent. rfgenie never uses the network (its menu opens links in the browser).
 - No effect for: windows not used lately (the last four are kept), full-screen games and videos, windows protected from capture.
 - While a window returns, the real one is hidden with a function of Windows that is not documented (`IApplicationView::SetCloak`, which
   tiling window managers use too). If a Windows update removes it, windows return without the effect.
+- A new window is made see-through for a moment, before it first shows, so that it does not blink before its effect. A browser that
+  starts cold still takes some 0.2 s until its effect begins. Most apps of the Microsoft Store open without one.
 - With HyperGlass in rustyfiles, the settings window has Acrylic.
 
 ## Build

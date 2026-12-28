@@ -15,6 +15,7 @@ mod gpu;
 mod preview;
 mod setup;
 mod ui;
+mod veil;
 
 use cloak::Cloak;
 use config::{GENIE, Moment, Store};
@@ -41,9 +42,14 @@ const KEPT: usize = 4;
 const AWAY: usize = 8;
 /// The picture stays this long over a window that is back, until the window itself is on the screen.
 const OVERLAP: Duration = Duration::from_millis(50);
-/// What a new window gets to draw itself before its picture is taken, and what it gets at most.
-const SETTLE: Duration = Duration::from_millis(120);
+/// What a new window gets at most until its first picture is there.
 const PATIENCE: Duration = Duration::from_millis(500);
+/// How long a program may keep its new window out of sight itself and still get the effect.
+const SHY: Duration = Duration::from_secs(5);
+/// The shell shows a new window once more when it takes note of it: the veil stays until it has been out of sight for this long.
+const STEADY: Duration = Duration::from_millis(100);
+/// How far around a window its shadow may reach, logical px.
+const SHADOW: f32 = 48.0;
 /// How long the screen is pictured before an effect that bends what is behind the window: until the window is surely gone from it.
 const GLANCE: Duration = Duration::from_millis(45);
 const GLANCE_MOST: Duration = Duration::from_millis(250);
@@ -143,15 +149,29 @@ struct Playing {
     cloak: Option<Cloak>,
     /// When it was in sight again: the shell takes a moment.
     seen: Option<Instant>,
+    live: Option<Live>,
 }
 
-/// A new window, out of sight until it has drawn itself.
+/// A new window is still drawing itself while its effect plays.
+struct Live {
+    capture: Capture,
+    /// When the shell last had it in sight.
+    sighted: Instant,
+    cover: Option<Flight>,
+}
+
+/// A new window, out of sight until its first picture is there.
 struct Opening {
     hwnd: HWND,
+    begun: Instant,
+    /// When its program let it be seen.
     since: Instant,
     capture: Capture,
     /// `None` until the shell knows the window, some ms after it is shown.
     cloak: Option<Cloak>,
+    /// What is behind the window, laid over the place where it appears: the shell needs a while to hide it, and longer while a browser
+    /// starts.
+    cover: Option<Flight>,
 }
 
 struct State {
@@ -175,6 +195,7 @@ impl State {
 
     /// Ten times a second: follow the window in front.
     fn tick(&mut self) -> Result<()> {
+        veil::forget();
         // an effect that is on is made ready, one at a time
         let mut on = (0..config::effects().len()).filter(|&e| self.store.profiles.iter().any(|p| p.enabled(e)));
         if let Some(e) = on.find(|&e| !self.gpu.ready(e)) {
@@ -247,7 +268,7 @@ impl State {
             flight.passes = effects::passes(effect, profile, &scene);
         }
         self.playing.retain(|p| p.hwnd != hwnd);
-        self.playing.push(Playing { hwnd, flight, start: Instant::now(), length, back, glance, cloak, seen: None });
+        self.playing.push(Playing { hwnd, flight, start: Instant::now(), length, back, glance, cloak, seen: None, live: None });
         Ok(Some(effect))
     }
 
@@ -261,6 +282,7 @@ impl State {
             self.known.remove(&(hwnd.0 as isize));
         }
         self.opening.retain(|o| o.hwnd != hwnd);
+        veil::lift(hwnd);
         let Some(i) = self.windows.iter().position(|w| w.hwnd == hwnd) else { return Ok(()) };
         // its last picture; it is no longer followed
         let mut w = self.windows.remove(i);
@@ -282,9 +304,12 @@ impl State {
     /// A window was restored or shown.
     fn back(&mut self, hwnd: HWND) -> Result<()> {
         let Some(i) = self.away.iter().position(|a| a.hwnd == hwnd) else {
-            self.open(hwnd);
+            if !self.open(hwnd) && !self.playing.iter().any(|p| p.hwnd == hwnd) {
+                veil::lift(hwnd);
+            }
             return Ok(());
         };
+        veil::lift(hwnd);
         let Some(place) = place(hwnd) else { return Ok(()) };
         let Away { mut about, picture, effect, minimized, .. } = self.away.remove(i);
         if !self.store.reopen {
@@ -297,49 +322,103 @@ impl State {
         Ok(())
     }
 
-    /// A window was shown that is not on its way back: is it a new one?
-    fn open(&mut self, hwnd: HWND) {
-        let Some(place) = place(hwnd) else { return };
-        let Some(dialog) = dock::is_dialog(hwnd).filter(|d| !d || self.store.dialogs()) else { return };
+    /// A window was shown that is not on its way back: is it a new one, with an effect to come?
+    fn open(&mut self, hwnd: HWND) -> bool {
+        if self.opening.iter().any(|o| o.hwnd == hwnd) {
+            return true;
+        }
+        let Some(place) = place(hwnd) else { return false };
+        let Some(dialog) = dock::is_dialog(hwnd).filter(|d| !d || self.store.dialogs()) else { return false };
         let frame = if dialog { WS_CAPTION.0 } else { WS_THICKFRAME.0 | WS_MINIMIZEBOX.0 };
         // (a splash picture has none of these)
         let real = unsafe { GetWindowLongW(hwnd, GWL_STYLE) } as u32 & frame != 0;
         if !real || !self.known.insert(hwnd.0 as isize) || !may_capture(hwnd, &place) {
-            return;
+            return false;
+        }
+        // (before anything that takes long)
+        let mut covered = None;
+        if !veil::hides(hwnd) && let Some(behind) = veil::behind(hwnd) {
+            covered = cover(&self.gpu, &behind, &place).ok();
+            if let Some(c) = covered.iter().find(|_| self.playing.is_empty()) {
+                let _ = self.gpu.draw([(c, 0.0, false)].into_iter());
+                self.gpu.show(true);
+            }
         }
         // (nothing is hidden for a window that no effect waits for)
         let name = dock::app_of(hwnd).name();
         if preview::effect_of(hwnd).is_none() && !(self.store.open && self.store.choose(Moment::Open, &name, dialog, None, 0.0).is_some()) {
-            return;
+            return false;
         }
         let cloak = Cloak::new(hwnd).ok();
-        let Ok(capture) = self.gpu.capture(hwnd) else { return };
-        self.opening.push(Opening { hwnd, since: Instant::now(), capture, cloak });
+        let Ok(capture) = self.gpu.capture(hwnd) else { return false };
+        self.opening.push(Opening { hwnd, begun: Instant::now(), since: Instant::now(), capture, cloak, cover: covered });
+        true
     }
 
-    /// Lets the new windows in that have drawn themselves; one that takes too long just appears.
+    /// Starts the effect of the new windows whose first picture is there; one that takes too long just appears.
     fn let_in(&mut self) -> Result<()> {
         for i in (0..self.opening.len()).rev() {
             let o = &mut self.opening[i];
-            let hidden = cloaked(o.hwnd);
-            if !hidden {
+            let how = cloaked(o.hwnd);
+            let away = how & DWM_CLOAKED_SHELL != 0;
+            if !away {
                 match &o.cloak {
                     Some(c) => c.again(),
                     None => o.cloak = Cloak::new(o.hwnd).ok(),
                 }
             }
+            let hidden = away || veil::hides(o.hwnd);
             o.capture.poll(&self.gpu)?;
-            if o.since.elapsed() < SETTLE {
+            // (its program shows it when the first page is drawn. One that never does is none to wait for)
+            if how & DWM_CLOAKED_APP != 0 {
+                if o.begun.elapsed() > SHY {
+                    veil::lift(self.opening.remove(i).hwnd);
+                } else {
+                    o.since = Instant::now();
+                }
                 continue;
             }
             let picture = o.capture.picture(&self.gpu, true)?;
             if (picture.is_none() || !hidden) && o.since.elapsed() < PATIENCE {
                 continue;
             }
-            let Opening { hwnd, cloak, .. } = self.opening.remove(i);
+            let Opening { hwnd, cloak, capture, cover, .. } = self.opening.remove(i);
+            let mut flies = false;
             if let (true, Some(picture), Some(place)) = (hidden, picture, place(hwnd)) {
-                let about = self.about(hwnd, place, dock::is_dialog(hwnd) == Some(true));
-                self.fly(hwnd, &about, &picture, Moment::Open, None, cloak)?;
+                // (`is_dialog` knows no window that is cloaked)
+                let about = self.about(hwnd, place, dock::class_of(hwnd) == "#32770");
+                flies = self.fly(hwnd, &about, &picture, Moment::Open, None, cloak)?.is_some();
+            }
+            if flies && let Some(p) = self.playing.last_mut() {
+                p.live = Some(Live { capture, sighted: Instant::now(), cover });
+            } else {
+                veil::lift(hwnd);
+            }
+        }
+        Ok(())
+    }
+
+    /// A new window goes on drawing itself: its effect shows that, and it stays out of sight.
+    fn follow(&mut self) -> Result<()> {
+        for p in &mut self.playing {
+            let Some(live) = &mut p.live else { continue };
+            if live.capture.poll(&self.gpu)?
+                && let Some(picture) = live.capture.picture(&self.gpu, true)?
+            {
+                p.flight.picture = picture;
+                if let Some(place) = place(p.hwnd) {
+                    p.flight.from = rect(place.rect);
+                }
+            }
+            if cloaked(p.hwnd) & DWM_CLOAKED_SHELL == 0 {
+                live.sighted = Instant::now();
+                match &p.cloak {
+                    Some(c) => c.again(),
+                    None => p.cloak = Cloak::new(p.hwnd).ok(),
+                }
+            } else if live.sighted.elapsed() > STEADY {
+                live.cover = None;
+                veil::lift(p.hwnd);
             }
         }
         Ok(())
@@ -373,18 +452,24 @@ impl State {
 
     /// The next picture of the effects. `false`: nothing moves.
     fn frame(&mut self) -> Result<bool> {
-        if self.playing.is_empty() {
+        if self.playing.is_empty() && self.opening.iter().all(|o| o.cover.is_none()) {
+            // (a cover may have been the last thing shown)
+            self.gpu.show(false);
             return Ok(false);
         }
         self.glance()?;
+        self.follow()?;
         for p in self.playing.iter_mut().filter(|p| p.glance.is_none()) {
             if p.start.elapsed() >= p.length {
+                if p.live.take().is_some() {
+                    veil::lift(p.hwnd);
+                }
                 if p.cloak.take().is_some() && unsafe { GetForegroundWindow() } == p.hwnd {
                     // out of sight it was left below the others, although it has the keyboard
                     let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
                     let _ = unsafe { SetWindowPos(p.hwnd, Some(HWND_TOP), 0, 0, 0, 0, flags) };
                 }
-                if p.back && p.seen.is_none() && !cloaked(p.hwnd) {
+                if p.back && p.seen.is_none() && cloaked(p.hwnd) == 0 {
                     p.seen = Some(Instant::now());
                 }
             }
@@ -397,19 +482,30 @@ impl State {
             // (a second is for a window that is on another desktop by now, or closed)
             over.is_zero() || p.back && over < Duration::from_secs(1) && p.seen.is_none_or(|s| s.elapsed() < OVERLAP)
         });
-        self.gpu.draw(self.playing.iter().map(|p| {
+        let covers = self.opening.iter().filter_map(|o| o.cover.as_ref()).chain(self.playing.iter().filter_map(|p| p.live.as_ref()?.cover.as_ref()));
+        let covered = covers.clone().next().is_some();
+        self.gpu.draw(covers.map(|c| (c, 0.0, false)).chain(self.playing.iter().map(|p| {
             let t = if p.glance.is_some() { 0.0 } else { (p.start.elapsed().as_secs_f32() / p.length.as_secs_f32()).min(1.0) };
             (&p.flight, t, p.back)
-        }))?;
-        self.gpu.show(!self.playing.is_empty());
+        })))?;
+        self.gpu.show(covered || !self.playing.is_empty());
         Ok(true)
     }
 }
 
-fn cloaked(hwnd: HWND) -> bool {
+/// The part of the screen where the window and its shadow will be: the genie before its first move shows it as it is.
+fn cover(gpu: &Gpu, behind: &veil::Behind, p: &Place) -> Result<Flight> {
+    let (m, w, more) = (behind.monitor, p.rect, (SHADOW * p.scale) as i32);
+    let r = RECT { left: (w.left - more).max(m.left), top: (w.top - more).max(m.top), right: (w.right + more).min(m.right), bottom: (w.bottom + more).min(m.bottom) };
+    let to = genie::Target { x: r.left as f32, y: r.bottom as f32, w: 1.0 };
+    Ok(Flight { effect: GENIE, picture: gpu.still(&behind.pixels, m, r)?, from: rect(r), to, passes: Vec::new(), screen: None, wall: None })
+}
+
+/// Who keeps the window out of sight, 0: nobody.
+fn cloaked(hwnd: HWND) -> u32 {
     let mut how = 0u32;
     let _ = unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, (&raw mut how).cast(), 4) };
-    how != 0
+    how
 }
 
 fn rect(r: RECT) -> genie::Rect {
@@ -464,6 +560,7 @@ fn run(quit: HANDLE, changed: HANDLE) -> Result<()> {
             let _ = SetWinEventHook(from, to, None, Some(on_event), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
         }
         cloak::rescue();
+        veil::start();
         SetTimer(None, 0, 100, None);
     }
     let mut state: Option<State> = None;
@@ -484,6 +581,11 @@ fn run(quit: HANDLE, changed: HANDLE) -> Result<()> {
                 // (none after sleep or a driver update until the card is back: asked again at the next tick)
                 if state.is_none() {
                     state = State::new().ok();
+                    // (those that waited for the one before are waited for no more)
+                    veil::rescue();
+                    if let Some(s) = &state {
+                        s.store.veil();
+                    }
                 }
                 if state.as_mut().is_some_and(|s| s.tick().is_err()) {
                     state = None;
@@ -515,10 +617,14 @@ fn run(quit: HANDLE, changed: HANDLE) -> Result<()> {
             }
         };
         match unsafe { MsgWaitForMultipleObjects(Some(&[quit, changed]), false, wait, QS_ALLINPUT) }.0 {
-            0 => return Ok(()),
+            0 => {
+                veil::rescue();
+                return Ok(());
+            }
             1 => {
                 if let Some(s) = &mut state {
                     s.store = Store::load();
+                    s.store.veil();
                 }
             }
             _ => {}

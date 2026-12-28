@@ -89,6 +89,7 @@ impl Drop for Cloak {
 
 /// Shows the windows an earlier run left hidden. Also makes the shell's object, so that the first effect does not wait for it.
 pub fn rescue() {
+    crate::veil::rescue();
     for hwnd in crate::dock::windows() {
         if !unsafe { GetPropW(hwnd, MARK) }.is_invalid() {
             drop(Cloak(hwnd));

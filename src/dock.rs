@@ -5,6 +5,7 @@
 
 use crate::genie::Target;
 use std::path::PathBuf;
+use windows::Win32::Graphics::Dwm::{DWM_CLOAKED_APP, DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
@@ -75,8 +76,10 @@ pub fn app_of(hwnd: HWND) -> App {
 }
 
 /// Whether a window of an app is one of its dialogs. `None`: it is neither (a menu, a tooltip, the desktop…).
+///
+/// (a window that its own program still keeps out of sight counts: browsers do so until the first page is drawn)
 pub fn is_dialog(hwnd: HWND) -> Option<bool> {
-    if is_app_window(hwnd) {
+    if app_window(hwnd, DWM_CLOAKED_APP) {
         return Some(class_of(hwnd) == "#32770");
     }
     let owned = unsafe { GetWindow(hwnd, GW_OWNER) }.is_ok_and(|o| !o.is_invalid());
@@ -92,21 +95,24 @@ pub fn desktop() -> Option<HWND> {
 
 /// A window the taskbar would show.
 pub fn is_app_window(hwnd: HWND) -> bool {
-    use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+    app_window(hwnd, 0)
+}
+
+fn app_window(hwnd: HWND, may_be_cloaked: u32) -> bool {
     unsafe {
         let ex = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
         let mut cloaked = 0u32;
         let _ = DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, (&raw mut cloaked).cast(), 4);
         let owned = GetWindow(hwnd, GW_OWNER).is_ok_and(|o| !o.is_invalid());
         IsWindowVisible(hwnd).as_bool()
-            && cloaked == 0
+            && cloaked & !may_be_cloaked == 0
             && ex & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0) == 0
             && (!owned || ex & WS_EX_APPWINDOW.0 != 0)
             && !matches!(class_of(hwnd).as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd")
     }
 }
 
-fn class_of(hwnd: HWND) -> String {
+pub fn class_of(hwnd: HWND) -> String {
     let mut buf = [0u16; 128];
     let n = unsafe { GetClassNameW(hwnd, &mut buf) };
     String::from_utf16_lossy(&buf[..n as usize])

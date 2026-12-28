@@ -11,6 +11,7 @@ one was minimized, hidden or destroyed (`src/main.rs`), its last picture is play
 | `src/genie.rs` | the genie's shape |
 | `src/dock.rs` | where a window's icon is: rustyfiles does not tell, so the bar is measured and the icons counted |
 | `src/cloak.rs` | keeps the real window out of sight while its picture returns |
+| `src/veil.rs` | keeps a new window unseen from before it is shown until the shell can hide it, and pictures what is behind it |
 | `src/config.rs` | settings, profiles, languages |
 | `src/ui.rs`, `src/preview.rs` | the settings window and the previews: processes of their own, so they cost nothing when closed |
 | `src/setup.rs` | `--install`, `--uninstall`, the start with Windows |
