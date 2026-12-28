@@ -1,0 +1,22 @@
+{
+"Genie (macOS)": "Génie (macOS)",
+"8Bit --- Smooth": "8 bits — lisse", "8Bit Plumber": "Plombier 8 bits",
+"Adjusted a little so that a whole number of panels fits the window exactly.": "Légèrement ajustée pour qu'un nombre entier de panneaux remplisse la fenêtre.",
+"Ahead of and Behind the Wave": "Devant et derrière la vague", "Ahead of the Wave": "Devant la vague", "Behind the Wave": "Derrière la vague",
+"Animation Split": "Partage de l'animation", "Aperture Panels": "Panneaux Aperture", "Arc from a Corner": "Arc depuis un coin", "Aura Glow": "Aura lumineuse",
+"Backdrop": "Arrière-plan", "Black Void": "Vide noir", "Blue Speed": "Vitesse du bleu", "Green Speed": "Vitesse du vert", "Red Speed": "Vitesse du rouge",
+"Border Color": "Couleur de bordure", "Border Style": "Style de bordure", "Bounce": "Rebond", "Brightness": "Luminosité",
+"Burn Closing Windows from Bottom to Top": "Brûler de bas en haut à la fermeture", "Burn Opening Windows from Bottom to Top": "Brûler de bas en haut à l'ouverture",
+"Cattuccino 😺": "Cattuccino 😺", "Delay": "Délai", "Diagonal": "Diagonale", "Dracula 🦇": "Dracula 🦇", "Edge Hardness": "Netteté du bord", "Edge Size": "Taille du bord",
+"Effect Presets": "Préréglages", "Flip Axis": "Axe de rotation", "Funnel Size": "Taille de l'entonnoir", "Glitch": "Glitch", "Strength": "Intensité", "Glowing Line": "Ligne lumineuse",
+"Hexagons": "Hexagones", "Horizontal": "Horizontal", "Vertical": "Vertical", "Horizontal Sparkle Position": "Position horizontale de l'étincelle", "Vertical Sparkle Position": "Position verticale de l'étincelle",
+"How much the desktop bounces when the effect lands (0 = no bounce).": "Rebond du bureau à la fin de l'effet (0 = aucun).",
+"Irregular": "Irrégulière", "Liquid Flow": "Écoulement liquide", "Materialize": "Matérialisation", "Melt": "Fonte", "Morph": "Métamorphose", "Nebula": "Nébuleuse", "New Bros 2 🍄": "New Bros 2 🍄",
+"Number of Slats": "Nombre de lames", "Number of Strips": "Nombre de bandes", "Organic Diagonal": "Diagonale organique", "Panel Size [px]": "Taille des panneaux [px]", "Perspective": "Perspective", "Pull Up": "Relever le store",
+"RGB Warp": "Distorsion RVB", "Random": "Aléatoire", "Rays Color": "Couleur des rayons", "Ripple from the Center": "Onde depuis le centre", "Rough Edges": "Bords irréguliers",
+"Scale Style": "Style d'échelle", "Scaling": "Étirement", "Shard Shape": "Forme des éclats", "Shredder": "Destructeur de documents", "Spark Color": "Couleur des étincelles", "Spark Count": "Nombre d'étincelles", "Spark Rotation": "Rotation des étincelles",
+"Sparkle Rotation": "Rotation de l'étincelle", "Sparkle Size": "Taille de l'étincelle", "Sparkle ✨": "Étincelles ✨", "Star Field": "Champ d'étoiles", "Star Gradient": "Dégradé des étoiles", "Star Ring Rotation": "Rotation des anneaux", "Star Rings Count": "Nombre d'anneaux", "Stars Count Per Ring": "Étoiles par anneau",
+"Start Hue": "Teinte de départ", "Start Scale": "Échelle de départ", "Steps": "Étapes", "Style": "Style", "Team Rocket": "Team Rocket", "Transparent": "Transparent", "Tunnel Depth": "Profondeur du tunnel", "Use Random Color": "Couleur aléatoire", "Use System Accent Color": "Couleur d'accentuation du système",
+"Venetian Blinds": "Store vénitien", "Void Size": "Taille du vide", "Wallpaper": "Fond d'écran", "Wave Shape": "Forme de la vague", "Wavy Diagonal": "Diagonale ondulée", "What is seen behind the panels as they turn.": "Ce qu'on voit derrière les panneaux quand ils tournent.", "While Flipping": "Pendant la rotation",
+"Wormhole": "Trou de ver", "Zero gives a smooth animation.": "Zéro donne une animation fluide.", "🎁": "🎁"
+}

@@ -1,0 +1,2303 @@
+[
+ {
+  "nick": "genie",
+  "label": "Genie (macOS)",
+  "slots": [],
+  "inputs": {},
+  "defaults": {
+   "genie-enable-effect": false,
+   "genie-animation-time": 480
+  },
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "genie-animation-time",
+    "min": 100,
+    "max": 3000,
+    "digits": 0
+   }
+  ]
+ },
+ {
+  "nick": "aperture-panels",
+  "label": "Aperture Panels",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "aperture-panels-animation-time",
+    "min": 500.0,
+    "max": 10000.0,
+    "digits": 0
+   },
+   {
+    "title": "Panel Size [px]",
+    "subtitle": "Adjusted a little so that a whole number of panels fits the window exactly.",
+    "kind": "slider",
+    "key": "aperture-panels-panel-size",
+    "min": 16.0,
+    "max": 200.0,
+    "digits": 0
+   },
+   {
+    "title": "Wave Shape",
+    "kind": "list",
+    "key": "aperture-panels-wave-shape",
+    "items": [
+     "Diagonal",
+     "Arc from a Corner",
+     "Wavy Diagonal",
+     "Organic Diagonal",
+     "Ripple from the Center",
+     "Random"
+    ]
+   },
+   {
+    "title": "Flip Axis",
+    "kind": "list",
+    "key": "aperture-panels-flip-axis",
+    "items": [
+     "Vertical",
+     "Horizontal",
+     "Random"
+    ]
+   },
+   {
+    "title": "Backdrop",
+    "subtitle": "What is seen behind the panels as they turn.",
+    "kind": "list",
+    "key": "aperture-panels-backdrop",
+    "items": [
+     "Wallpaper",
+     "Black Void",
+     "Transparent",
+     "Star Field",
+     "Nebula"
+    ]
+   },
+   {
+    "title": "Border Style",
+    "kind": "list",
+    "key": "aperture-panels-border-style",
+    "items": [
+     "None",
+     "While Flipping",
+     "Ahead of the Wave",
+     "Behind the Wave",
+     "Ahead of and Behind the Wave"
+    ]
+   },
+   {
+    "title": "Border Color",
+    "kind": "colors",
+    "keys": [
+     "aperture-panels-border-color"
+    ]
+   },
+   {
+    "title": "🎁",
+    "kind": "switch",
+    "key": "aperture-panels-easter-egg"
+   }
+  ],
+  "inputs": {},
+  "defaults": {
+   "aperture-panels-enable-effect": false,
+   "aperture-panels-animation-time": 2000,
+   "aperture-panels-panel-size": 88,
+   "aperture-panels-wave-shape": 4,
+   "aperture-panels-flip-axis": 0,
+   "aperture-panels-backdrop": 0,
+   "aperture-panels-border-style": 4,
+   "aperture-panels-border-color": "rgba(0, 0, 0, 0.4)",
+   "aperture-panels-easter-egg": true
+  },
+  "slots": [
+   "uFrame",
+   "uCell",
+   "uWaveShape",
+   "uVerticalAxis",
+   "uBorderStyle",
+   "uBorderColor",
+   "uBlackVoid",
+   "uShowCake",
+   "uCakePos",
+   "uStarField",
+   "uNebula",
+   "uStarSeed",
+   "uScreenOrigin"
+  ]
+ },
+ {
+  "nick": "apparition",
+  "label": "Apparition",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "apparition-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Randomness",
+    "kind": "slider",
+    "key": "apparition-randomness",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Twirl Intensity",
+    "kind": "slider",
+    "key": "apparition-twirl-intensity",
+    "min": -10.0,
+    "max": 10.0,
+    "digits": 1
+   },
+   {
+    "title": "Shake Intensity",
+    "kind": "slider",
+    "key": "apparition-shake-intensity",
+    "min": 0.0,
+    "max": 10.0,
+    "digits": 1
+   },
+   {
+    "title": "Suction Intensity",
+    "kind": "slider",
+    "key": "apparition-suction-intensity",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   }
+  ],
+  "inputs": {
+   "uShake": "apparition-shake-intensity",
+   "uTwirl": "apparition-twirl-intensity",
+   "uSuction": "apparition-suction-intensity",
+   "uRandomness": "apparition-randomness"
+  },
+  "defaults": {
+   "apparition-enable-effect": false,
+   "apparition-animation-time": 300,
+   "apparition-randomness": 0.5,
+   "apparition-twirl-intensity": 5.0,
+   "apparition-shake-intensity": 3.0,
+   "apparition-suction-intensity": 0.75
+  },
+  "slots": [
+   "uSeed",
+   "uShake",
+   "uTwirl",
+   "uSuction",
+   "uRandomness"
+  ]
+ },
+ {
+  "nick": "aura-glow",
+  "label": "Aura Glow",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "aura-glow-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Random Color",
+    "kind": "switch",
+    "key": "aura-glow-random-color"
+   },
+   {
+    "title": "Start Hue",
+    "kind": "slider",
+    "key": "aura-glow-start-hue",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Speed",
+    "kind": "slider",
+    "key": "aura-glow-speed",
+    "min": -5.0,
+    "max": 5.0,
+    "digits": 2
+   },
+   {
+    "title": "Saturation",
+    "kind": "slider",
+    "key": "aura-glow-saturation",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Edge Size",
+    "kind": "slider",
+    "key": "aura-glow-edge-size",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Edge Hardness",
+    "kind": "slider",
+    "key": "aura-glow-edge-hardness",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Blur Amount",
+    "kind": "slider",
+    "key": "aura-glow-blur",
+    "min": 0.0,
+    "max": 30.0,
+    "digits": 2
+   }
+  ],
+  "inputs": {
+   "uSpeed": "aura-glow-speed",
+   "uRandomColor": "aura-glow-random-color",
+   "uStartHue": "aura-glow-start-hue",
+   "uSaturation": "aura-glow-saturation",
+   "uEdgeSize": "aura-glow-edge-size",
+   "uEdgeHardness": "aura-glow-edge-hardness",
+   "uBlur": "aura-glow-blur"
+  },
+  "defaults": {
+   "aura-glow-enable-effect": false,
+   "aura-glow-animation-time": 750,
+   "aura-glow-random-color": false,
+   "aura-glow-start-hue": 0.0,
+   "aura-glow-speed": 2.5,
+   "aura-glow-saturation": 0.75,
+   "aura-glow-edge-size": 0.75,
+   "aura-glow-edge-hardness": 0.25,
+   "aura-glow-blur": 15.0
+  },
+  "slots": [
+   "uSpeed",
+   "uRandomColor",
+   "uStartHue",
+   "uSaturation",
+   "uBlur",
+   "uSeed",
+   "uEdgeSize",
+   "uEdgeHardness"
+  ]
+ },
+ {
+  "nick": "broken-glass",
+  "label": "Broken Glass",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "broken-glass-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Shard Shape",
+    "kind": "list",
+    "key": "broken-glass-shape",
+    "items": [
+     "Irregular",
+     "Hexagons"
+    ]
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "broken-glass-scale",
+    "min": 0.2,
+    "max": 5.0,
+    "digits": 2
+   },
+   {
+    "title": "Gravity",
+    "kind": "slider",
+    "key": "broken-glass-gravity",
+    "min": -2.0,
+    "max": 2.0,
+    "digits": 2
+   },
+   {
+    "title": "Blow Force",
+    "kind": "slider",
+    "key": "broken-glass-blow-force",
+    "min": -2.0,
+    "max": 2.0,
+    "digits": 2
+   },
+   {
+    "title": "Shatter From Pointer Location",
+    "subtitle": "The shards will fly away from where your mouse pointer was when closing the window.",
+    "kind": "switch",
+    "key": "broken-glass-use-pointer"
+   }
+  ],
+  "inputs": {
+   "uShardShape": "broken-glass-shape",
+   "uShardScale": "broken-glass-scale",
+   "uBlowForce": "broken-glass-blow-force",
+   "uGravity": "broken-glass-gravity"
+  },
+  "defaults": {
+   "broken-glass-enable-effect": false,
+   "broken-glass-animation-time": 1000,
+   "broken-glass-shape": 0,
+   "broken-glass-scale": 1.0,
+   "broken-glass-gravity": -1.0,
+   "broken-glass-blow-force": 0.5,
+   "broken-glass-use-pointer": false
+  },
+  "slots": [
+   "uSeed",
+   "uEpicenter",
+   "uShardShape",
+   "uShardScale",
+   "uBlowForce",
+   "uGravity"
+  ]
+ },
+ {
+  "nick": "doom",
+  "label": "Doom",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "doom-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Horizontal Scale",
+    "kind": "slider",
+    "key": "doom-horizontal-scale",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 2
+   },
+   {
+    "title": "Vertical Scale",
+    "kind": "slider",
+    "key": "doom-vertical-scale",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 2
+   },
+   {
+    "title": "Pixel Size",
+    "kind": "slider",
+    "key": "doom-pixel-size",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 0
+   }
+  ],
+  "inputs": {
+   "uPixelSize": "doom-pixel-size"
+  },
+  "defaults": {
+   "doom-enable-effect": false,
+   "doom-animation-time": 1000,
+   "doom-horizontal-scale": 10.0,
+   "doom-vertical-scale": 10.0,
+   "doom-pixel-size": 10
+  },
+  "slots": [
+   "uActorScale",
+   "uHorizontalScale",
+   "uVerticalScale",
+   "uPixelSize"
+  ]
+ },
+ {
+  "nick": "energize-a",
+  "label": "Energize A",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "energize-a-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "energize-a-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "energize-a-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "energize-a-color",
+   "uScale": "energize-a-scale"
+  },
+  "defaults": {
+   "energize-a-enable-effect": false,
+   "energize-a-animation-time": 2000,
+   "energize-a-scale": 1.0,
+   "energize-a-color": "rgb(255, 200, 50)"
+  },
+  "slots": [
+   "uColor",
+   "uScale"
+  ]
+ },
+ {
+  "nick": "energize-b",
+  "label": "Energize B",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "energize-b-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "energize-b-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "energize-b-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "energize-b-color",
+   "uScale": "energize-b-scale"
+  },
+  "defaults": {
+   "energize-b-enable-effect": false,
+   "energize-b-animation-time": 1000,
+   "energize-b-scale": 1.0,
+   "energize-b-color": "rgb(160, 180, 255)"
+  },
+  "slots": [
+   "uColor",
+   "uScale"
+  ]
+ },
+ {
+  "nick": "fire",
+  "label": "Fire",
+  "rows": [
+   {
+    "title": "Presets",
+    "kind": "presets",
+    "label": "Choose a Preset",
+    "presets": [
+     {
+      "name": "Default Fire",
+      "values": {
+       "fire-scale": 1.0,
+       "fire-movement-speed": 0.5,
+       "fire-color-1": "rgba(76, 51, 25, 0.0)",
+       "fire-color-2": "rgba(180, 55, 30, 0.7)",
+       "fire-color-3": "rgba(255, 76, 38, 0.9)",
+       "fire-color-4": "rgba(255, 166, 25, 1)",
+       "fire-color-5": "rgba(255, 255, 255, 1)"
+      }
+     },
+     {
+      "name": "Hell Fire",
+      "values": {
+       "fire-scale": 1.5,
+       "fire-movement-speed": 0.2,
+       "fire-color-1": "rgba(0,0,0,0)",
+       "fire-color-2": "rgba(103,7,80,0.5)",
+       "fire-color-3": "rgba(150,0,24,0.9)",
+       "fire-color-4": "rgb(255,200,0)",
+       "fire-color-5": "rgba(255, 255, 255, 1)"
+      }
+     },
+     {
+      "name": "Dark and Smutty",
+      "values": {
+       "fire-scale": 1.0,
+       "fire-movement-speed": 0.5,
+       "fire-color-1": "rgba(0,0,0,0)",
+       "fire-color-2": "rgba(36,3,0,0.5)",
+       "fire-color-3": "rgba(150,0,24,0.9)",
+       "fire-color-4": "rgb(255,177,21)",
+       "fire-color-5": "rgb(255,238,166)"
+      }
+     },
+     {
+      "name": "Cold Breeze",
+      "values": {
+       "fire-scale": 1.5,
+       "fire-movement-speed": -0.1,
+       "fire-color-1": "rgba(0,110,255,0)",
+       "fire-color-2": "rgba(30,111,180,0.24)",
+       "fire-color-3": "rgba(38,181,255,0.54)",
+       "fire-color-4": "rgba(34,162,255,0.84)",
+       "fire-color-5": "rgb(97,189,255)"
+      }
+     },
+     {
+      "name": "Santa is Coming",
+      "values": {
+       "fire-scale": 0.4,
+       "fire-movement-speed": -0.5,
+       "fire-color-1": "rgba(0,110,255,0)",
+       "fire-color-2": "rgba(208,233,255,0.24)",
+       "fire-color-3": "rgba(207,235,255,0.84)",
+       "fire-color-4": "rgb(208,243,255)",
+       "fire-color-5": "rgb(255,255,255)"
+      }
+     },
+     {
+      "name": "Nuclear ☢️",
+      "values": {
+       "fire-scale": 1.5,
+       "fire-movement-speed": 0.5,
+       "fire-color-1": "rgba(0,0,0,0)",
+       "fire-color-2": "rgba(2, 40, 0, 0.3)",
+       "fire-color-3": "rgba(0, 200, 50, 0.9)",
+       "fire-color-4": "rgba(255, 255, 0, 1.0)",
+       "fire-color-5": "rgba(255, 255, 255, 1.0)"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "fire-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "fire-scale",
+    "min": 0.1,
+    "max": 3.0,
+    "digits": 2
+   },
+   {
+    "title": "Speed",
+    "kind": "slider",
+    "key": "fire-movement-speed",
+    "min": -2.0,
+    "max": 2.0,
+    "digits": 2
+   },
+   {
+    "title": "3D Noise",
+    "subtitle": "Creates a more dynamic fire but requires more GPU power.",
+    "kind": "switch",
+    "key": "fire-3d-noise"
+   },
+   {
+    "title": "Use Random Color",
+    "kind": "switch",
+    "key": "fire-random-color"
+   },
+   {
+    "title": "Burn Closing Windows from Bottom to Top",
+    "kind": "switch",
+    "key": "fire-closing-bottom-to-top"
+   },
+   {
+    "title": "Burn Opening Windows from Bottom to Top",
+    "kind": "switch",
+    "key": "fire-opening-bottom-to-top"
+   },
+   {
+    "title": "Gradient",
+    "kind": "colors",
+    "keys": [
+     "fire-color-1",
+     "fire-color-2",
+     "fire-color-3",
+     "fire-color-4",
+     "fire-color-5"
+    ]
+   }
+  ],
+  "inputs": {
+   "u3DNoise": "fire-3d-noise",
+   "uRandomColor": "fire-random-color",
+   "uScale": "fire-scale",
+   "uMovementSpeed": "fire-movement-speed",
+   "uClosingBottomToTop": "fire-closing-bottom-to-top",
+   "uOpeningBottomToTop": "fire-opening-bottom-to-top",
+   "uGradient1": "fire-color-1",
+   "uGradient2": "fire-color-2",
+   "uGradient3": "fire-color-3",
+   "uGradient4": "fire-color-4",
+   "uGradient5": "fire-color-5"
+  },
+  "defaults": {
+   "fire-enable-effect": true,
+   "fire-animation-time": 1500,
+   "fire-movement-speed": 0.5,
+   "fire-scale": 1.0,
+   "fire-random-color": false,
+   "fire-3d-noise": false,
+   "fire-closing-bottom-to-top": false,
+   "fire-opening-bottom-to-top": false,
+   "fire-color-1": "rgba(76, 51, 25, 0.0)",
+   "fire-color-2": "rgba(180, 55, 30, 0.7)",
+   "fire-color-3": "rgba(255, 76, 38, 0.9)",
+   "fire-color-4": "rgba(255, 166, 25, 1)",
+   "fire-color-5": "rgba(255, 255, 255, 1)"
+  },
+  "slots": [
+   "u3DNoise",
+   "uScale",
+   "uMovementSpeed",
+   "uGradient1",
+   "uGradient2",
+   "uGradient3",
+   "uGradient4",
+   "uGradient5",
+   "uRandomColor",
+   "uSeed",
+   "uClosingBottomToTop",
+   "uOpeningBottomToTop"
+  ]
+ },
+ {
+  "nick": "focus",
+  "label": "Focus",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "focus-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Blur Amount",
+    "kind": "slider",
+    "key": "focus-blur-amount",
+    "min": 0.0,
+    "max": 100.0,
+    "digits": 0
+   },
+   {
+    "title": "Blur Quality",
+    "kind": "slider",
+    "key": "focus-blur-quality",
+    "min": 1.0,
+    "max": 10.0,
+    "digits": 0
+   }
+  ],
+  "inputs": {
+   "uBlurAmount": "focus-blur-amount",
+   "uBlurQuality": "focus-blur-quality"
+  },
+  "defaults": {
+   "focus-enable-effect": false,
+   "focus-animation-time": 500,
+   "focus-blur-amount": 50,
+   "focus-blur-quality": 3
+  },
+  "slots": [
+   "uBlurAmount",
+   "uBlurQuality"
+  ]
+ },
+ {
+  "nick": "glide",
+  "label": "Glide",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "glide-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "glide-scale",
+    "min": 0.1,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Squish",
+    "kind": "slider",
+    "key": "glide-squish",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Tilt",
+    "kind": "slider",
+    "key": "glide-tilt",
+    "min": -1.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Shift",
+    "kind": "slider",
+    "key": "glide-shift",
+    "min": -1.0,
+    "max": 1.0,
+    "digits": 2
+   }
+  ],
+  "inputs": {
+   "uScale": "glide-scale",
+   "uSquish": "glide-squish",
+   "uTilt": "glide-tilt",
+   "uShift": "glide-shift"
+  },
+  "defaults": {
+   "glide-enable-effect": false,
+   "glide-animation-time": 250,
+   "glide-scale": 0.95,
+   "glide-squish": 0.15,
+   "glide-tilt": -0.3,
+   "glide-shift": -0.05
+  },
+  "slots": [
+   "uScale",
+   "uSquish",
+   "uTilt",
+   "uShift"
+  ]
+ },
+ {
+  "nick": "glitch",
+  "label": "Glitch",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "glitch-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "glitch-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Strength",
+    "kind": "slider",
+    "key": "glitch-strength",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Speed",
+    "kind": "slider",
+    "key": "glitch-speed",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "glitch-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "glitch-color",
+   "uScale": "glitch-scale",
+   "uStrength": "glitch-strength",
+   "uSpeed": "glitch-speed"
+  },
+  "defaults": {
+   "glitch-enable-effect": false,
+   "glitch-animation-time": 750,
+   "glitch-scale": 1.0,
+   "glitch-strength": 2.0,
+   "glitch-speed": 2.0,
+   "glitch-color": "rgb(100, 160, 255)"
+  },
+  "slots": [
+   "uColor",
+   "uSeed",
+   "uScale",
+   "uStrength",
+   "uSpeed"
+  ]
+ },
+ {
+  "nick": "hexagon",
+  "label": "Hexagon",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "hexagon-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "hexagon-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Mesh Line Width",
+    "kind": "slider",
+    "key": "hexagon-line-width",
+    "min": 0.0,
+    "max": 10.0,
+    "digits": 1
+   },
+   {
+    "title": "Line Color",
+    "kind": "colors",
+    "keys": [
+     "hexagon-line-color"
+    ]
+   },
+   {
+    "title": "Glow Color",
+    "kind": "colors",
+    "keys": [
+     "hexagon-glow-color"
+    ]
+   },
+   {
+    "title": "Additive Blending",
+    "subtitle": "You may want to enable this for dark window themes.",
+    "kind": "switch",
+    "key": "hexagon-additive-blending"
+   }
+  ],
+  "inputs": {
+   "uAdditiveBlending": "hexagon-additive-blending",
+   "uScale": "hexagon-scale",
+   "uLineWidth": "hexagon-line-width",
+   "uGlowColor": "hexagon-glow-color",
+   "uLineColor": "hexagon-line-color"
+  },
+  "defaults": {
+   "hexagon-enable-effect": false,
+   "hexagon-animation-time": 1500,
+   "hexagon-scale": 3.0,
+   "hexagon-line-width": 2.0,
+   "hexagon-line-color": "rgba(200, 255, 255, 0.5)",
+   "hexagon-glow-color": "rgba(20, 80, 255, 0.5)",
+   "hexagon-additive-blending": true
+  },
+  "slots": [
+   "uAdditiveBlending",
+   "uSeed",
+   "uScale",
+   "uLineWidth",
+   "uGlowColor",
+   "uLineColor"
+  ]
+ },
+ {
+  "nick": "incinerate",
+  "label": "Incinerate",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "incinerate-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "incinerate-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Turbulence",
+    "kind": "slider",
+    "key": "incinerate-turbulence",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Start at Pointer",
+    "subtitle": "If disabled, a random location will be chosen.",
+    "kind": "switch",
+    "key": "incinerate-use-pointer"
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "incinerate-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "incinerate-color",
+   "uScale": "incinerate-scale",
+   "uTurbulence": "incinerate-turbulence"
+  },
+  "defaults": {
+   "incinerate-enable-effect": false,
+   "incinerate-animation-time": 2000,
+   "incinerate-scale": 1.0,
+   "incinerate-turbulence": 0.3,
+   "incinerate-color": "rgb(255, 180, 127)",
+   "incinerate-use-pointer": true
+  },
+  "slots": [
+   "uSeed",
+   "uColor",
+   "uScale",
+   "uTurbulence",
+   "uStartPos"
+  ]
+ },
+ {
+  "nick": "materialize",
+  "label": "Materialize",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "materialize-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Start Scale",
+    "kind": "slider",
+    "key": "materialize-start-scale",
+    "min": 0.1,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Steps",
+    "subtitle": "Zero gives a smooth animation.",
+    "kind": "slider",
+    "key": "materialize-steps",
+    "min": 0.0,
+    "max": 12.0,
+    "digits": 0
+   },
+   {
+    "title": "Use System Accent Color",
+    "kind": "switch",
+    "key": "materialize-use-accent-color"
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "materialize-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uStartScale": "materialize-start-scale",
+   "uSteps": "materialize-steps"
+  },
+  "defaults": {
+   "materialize-enable-effect": false,
+   "materialize-animation-time": 250,
+   "materialize-start-scale": 0.6,
+   "materialize-steps": 4,
+   "materialize-use-accent-color": true,
+   "materialize-color": "rgba(130, 190, 60, 0.85)"
+  },
+  "slots": [
+   "uColor",
+   "uStartScale",
+   "uSteps"
+  ]
+ },
+ {
+  "nick": "matrix",
+  "label": "Matrix",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "matrix-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "matrix-scale",
+    "min": 5.0,
+    "max": 50.0,
+    "digits": 0
+   },
+   {
+    "title": "Randomness",
+    "kind": "slider",
+    "key": "matrix-randomness",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Vertical Overshooting",
+    "kind": "slider",
+    "key": "matrix-overshoot",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Trail Color",
+    "kind": "colors",
+    "keys": [
+     "matrix-trail-color"
+    ]
+   },
+   {
+    "title": "Tip Color",
+    "kind": "colors",
+    "keys": [
+     "matrix-tip-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uTrailColor": "matrix-trail-color",
+   "uTipColor": "matrix-tip-color",
+   "uLetterSize": "matrix-scale",
+   "uRandomness": "matrix-randomness",
+   "uOverShoot": "matrix-overshoot"
+  },
+  "defaults": {
+   "matrix-enable-effect": false,
+   "matrix-animation-time": 1500,
+   "matrix-scale": 20,
+   "matrix-randomness": 1.0,
+   "matrix-tip-color": "rgb(255, 255, 255)",
+   "matrix-trail-color": "rgb(25, 255, 89)",
+   "matrix-overshoot": 0.25
+  },
+  "slots": [
+   "uTrailColor",
+   "uTipColor",
+   "uLetterSize",
+   "uRandomness",
+   "uOverShoot"
+  ]
+ },
+ {
+  "nick": "morph",
+  "label": "Morph",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "morph-animation-time",
+    "min": 500.0,
+    "max": 10000.0,
+    "digits": 0
+   },
+   {
+    "title": "Style",
+    "kind": "list",
+    "key": "morph-style",
+    "items": [
+     "Liquid Flow",
+     "Melt",
+     "Pixelate"
+    ]
+   },
+   {
+    "title": "Strength",
+    "kind": "slider",
+    "key": "morph-strength",
+    "min": 0.0,
+    "max": 2.5,
+    "digits": 2
+   }
+  ],
+  "inputs": {},
+  "defaults": {
+   "morph-enable-effect": false,
+   "morph-animation-time": 1500,
+   "morph-style": 0,
+   "morph-strength": 1.0
+  },
+  "slots": [
+   "uFrameRect",
+   "uSeed",
+   "uStyle",
+   "uStrength"
+  ]
+ },
+ {
+  "nick": "mushroom",
+  "label": "Mushroom",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "mushroom-animation-time",
+    "min": 100.0,
+    "max": 5000.0,
+    "digits": 0
+   },
+   {
+    "title": "Effect Presets",
+    "kind": "presets",
+    "label": "Choose a Preset",
+    "presets": [
+     {
+      "name": "8Bit Plumber",
+      "values": {
+       "mushroom-scale-style": 0.0,
+       "mushroom-spark-count": 0,
+       "mushroom-spark-color": "rgba(255,255,255,0.0)",
+       "mushroom-spark-rotation": 0.33,
+       "mushroom-rays-color": "rgba(255,255,255,0.0)",
+       "mushroom-ring-count": 0,
+       "mushroom-ring-rotation": 0.0,
+       "mushroom-star-count": 0,
+       "mushroom-star-color-0": "rgba(233,249,0,1.0)",
+       "mushroom-star-color-1": "rgba(233,249,0,1.0)",
+       "mushroom-star-color-2": "rgba(91,255,0,1.0)",
+       "mushroom-star-color-3": "rgba(91,255,0,1.0)",
+       "mushroom-star-color-4": "rgba(0,240,236,1.0)",
+       "mushroom-star-color-5": "rgba(0,240,236,1.0)"
+      }
+     },
+     {
+      "name": "New Bros 2 🍄",
+      "values": {
+       "mushroom-scale-style": 1.0,
+       "mushroom-spark-count": 4,
+       "mushroom-spark-color": "rgba(255,255,255,1.0)",
+       "mushroom-spark-rotation": 0.3,
+       "mushroom-rays-color": "rgba(255,255,255,1.0)",
+       "mushroom-ring-count": 3,
+       "mushroom-ring-rotation": 1.33,
+       "mushroom-star-count": 5,
+       "mushroom-star-color-0": "rgba(233,249,0,1.0)",
+       "mushroom-star-color-1": "rgba(233,249,0,1.0)",
+       "mushroom-star-color-2": "rgba(91,255,0,1.0)",
+       "mushroom-star-color-3": "rgba(91,255,0,1.0)",
+       "mushroom-star-color-4": "rgba(0,240,236,1.0)",
+       "mushroom-star-color-5": "rgba(0,240,236,1.0)"
+      }
+     },
+     {
+      "name": "Red White and Blue 🇺🇸",
+      "values": {
+       "mushroom-scale-style": 1.0,
+       "mushroom-spark-count": 4,
+       "mushroom-spark-color": "rgba(255,255,255,1.0)",
+       "mushroom-spark-rotation": 0.3,
+       "mushroom-rays-color": "rgba(255,255,255,0.0)",
+       "mushroom-ring-count": 3,
+       "mushroom-ring-rotation": 1.33,
+       "mushroom-star-count": 5,
+       "mushroom-star-color-0": "rgba(255, 0, 0, 1.0)",
+       "mushroom-star-color-1": "rgba(255, 0, 0, 1.0)",
+       "mushroom-star-color-2": "rgba(255,255,255, 1.0)",
+       "mushroom-star-color-3": "rgba(255,255,255, 1.0)",
+       "mushroom-star-color-4": "rgba(0,0,255, 1.0)",
+       "mushroom-star-color-5": "rgba(0,0,255, 1.0)"
+      }
+     },
+     {
+      "name": "Rainbow 🌈",
+      "values": {
+       "mushroom-scale-style": 1.0,
+       "mushroom-spark-count": 4,
+       "mushroom-spark-color": "rgba(255,255,255,1.0)",
+       "mushroom-spark-rotation": 0.3,
+       "mushroom-rays-color": "rgba(255,255,255,0.0)",
+       "mushroom-ring-count": 3,
+       "mushroom-ring-rotation": 2.0,
+       "mushroom-star-count": 7,
+       "mushroom-star-color-0": "rgba(255, 69, 58, 1.0)",
+       "mushroom-star-color-1": "rgba(255, 140, 0, 1.0)",
+       "mushroom-star-color-2": "rgba(255, 223, 0, 1.0)",
+       "mushroom-star-color-3": "rgba(50, 205, 50, 1.0)",
+       "mushroom-star-color-4": "rgba(30, 144, 255, 1.0)",
+       "mushroom-star-color-5": "rgba(148, 0, 211, 1.0)"
+      }
+     },
+     {
+      "name": "Cattuccino 😺",
+      "values": {
+       "mushroom-scale-style": 1.0,
+       "mushroom-spark-count": 4,
+       "mushroom-spark-color": "rgba(255,255,255,1.0)",
+       "mushroom-spark-rotation": 0.3,
+       "mushroom-rays-color": "rgba(255,255,255,0.0)",
+       "mushroom-ring-count": 3,
+       "mushroom-ring-rotation": 2.0,
+       "mushroom-star-count": 7,
+       "mushroom-star-color-0": "rgba(239, 146, 160, 1.0)",
+       "mushroom-star-color-1": "rgba(246, 178, 138, 1.0)",
+       "mushroom-star-color-2": "rgba(240, 217, 169, 1.0)",
+       "mushroom-star-color-3": "rgba(175, 223, 159, 1.0)",
+       "mushroom-star-color-4": "rgba(149, 182, 246, 1.0)",
+       "mushroom-star-color-5": "rgba(205, 170, 247, 1.0)"
+      }
+     },
+     {
+      "name": "Dracula 🦇",
+      "values": {
+       "mushroom-scale-style": 1.0,
+       "mushroom-spark-count": 0,
+       "mushroom-spark-color": "rgba(255,255,255,1.0)",
+       "mushroom-spark-rotation": 0.3,
+       "mushroom-rays-color": "rgba(255,255,255,0.0)",
+       "mushroom-ring-count": 3,
+       "mushroom-ring-rotation": 2.0,
+       "mushroom-star-count": 7,
+       "mushroom-star-color-0": "rgba(40, 42, 54, 1.0)",
+       "mushroom-star-color-1": "rgba(68, 71, 90, 1.0)",
+       "mushroom-star-color-2": "rgba(90, 94, 119, 1.0)",
+       "mushroom-star-color-3": "rgba(90, 94, 119, 1.0)",
+       "mushroom-star-color-4": "rgba(68, 71, 90, 1.0)",
+       "mushroom-star-color-5": "rgba(40, 42, 54, 1.0)"
+      }
+     },
+     {
+      "name": "Sparkle ✨",
+      "values": {
+       "mushroom-scale-style": 1.0,
+       "mushroom-spark-count": 25,
+       "mushroom-spark-color": "rgba(255,255,255,1.0)",
+       "mushroom-spark-rotation": 0.3,
+       "mushroom-rays-color": "rgba(255,255,255,0.0)",
+       "mushroom-ring-count": 0,
+       "mushroom-ring-rotation": 1.33,
+       "mushroom-star-count": 7,
+       "mushroom-star-color-0": "rgba(255,255,255,0.0)",
+       "mushroom-star-color-1": "rgba(255,255,255,0.0)",
+       "mushroom-star-color-2": "rgba(255,255,255,0.0)",
+       "mushroom-star-color-3": "rgba(255,255,255,0.0)",
+       "mushroom-star-color-4": "rgba(255,255,255,0.0)",
+       "mushroom-star-color-5": "rgba(255,255,255,0.0)"
+      }
+     }
+    ]
+   },
+   {
+    "title": "Scale Style",
+    "subtitle": "8Bit --- Smooth",
+    "kind": "slider",
+    "key": "mushroom-scale-style",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Spark Count",
+    "kind": "slider",
+    "key": "mushroom-spark-count",
+    "min": 0.0,
+    "max": 25.0,
+    "digits": 0
+   },
+   {
+    "title": "Spark Rotation",
+    "kind": "slider",
+    "key": "mushroom-spark-rotation",
+    "min": -3.0,
+    "max": 3.0,
+    "digits": 2
+   },
+   {
+    "title": "Spark Color",
+    "kind": "colors",
+    "keys": [
+     "mushroom-spark-color"
+    ]
+   },
+   {
+    "title": "Rays Color",
+    "kind": "colors",
+    "keys": [
+     "mushroom-rays-color"
+    ]
+   },
+   {
+    "title": "Star Rings Count",
+    "kind": "slider",
+    "key": "mushroom-ring-count",
+    "min": 0.0,
+    "max": 5.0,
+    "digits": 0
+   },
+   {
+    "title": "Star Ring Rotation",
+    "kind": "slider",
+    "key": "mushroom-ring-rotation",
+    "min": -3.0,
+    "max": 3.0,
+    "digits": 2
+   },
+   {
+    "title": "Stars Count Per Ring",
+    "kind": "slider",
+    "key": "mushroom-star-count",
+    "min": 0.0,
+    "max": 7.0,
+    "digits": 0
+   },
+   {
+    "title": "Star Gradient",
+    "kind": "colors",
+    "keys": [
+     "mushroom-star-color-0",
+     "mushroom-star-color-1",
+     "mushroom-star-color-2",
+     "mushroom-star-color-3",
+     "mushroom-star-color-4",
+     "mushroom-star-color-5"
+    ]
+   }
+  ],
+  "inputs": {
+   "uScaleStyle": "mushroom-scale-style",
+   "uSparkCount": "mushroom-spark-count",
+   "uSparkColor": "mushroom-spark-color",
+   "uSparkRotation": "mushroom-spark-rotation",
+   "uRaysColor": "mushroom-rays-color",
+   "uRingCount": "mushroom-ring-count",
+   "uRingRotation": "mushroom-ring-rotation",
+   "uStarCount": "mushroom-star-count",
+   "uStarColor0": "mushroom-star-color-0",
+   "uStarColor1": "mushroom-star-color-1",
+   "uStarColor2": "mushroom-star-color-2",
+   "uStarColor3": "mushroom-star-color-3",
+   "uStarColor4": "mushroom-star-color-4",
+   "uStarColor5": "mushroom-star-color-5"
+  },
+  "defaults": {
+   "mushroom-enable-effect": false,
+   "mushroom-animation-time": 1500,
+   "mushroom-scale-style": 1.0,
+   "mushroom-spark-count": 4,
+   "mushroom-spark-color": "rgba(255, 255, 255, 1.0)",
+   "mushroom-spark-rotation": 0.3,
+   "mushroom-rays-color": "rgba(255, 255, 255, 1.0)",
+   "mushroom-ring-count": 3,
+   "mushroom-ring-rotation": 1.33,
+   "mushroom-star-count": 5,
+   "mushroom-star-color-0": "rgba(233, 249, 1, 1.0)",
+   "mushroom-star-color-1": "rgba(233, 249, 1, 1.0)",
+   "mushroom-star-color-2": "rgba(91, 255, 1, 1.0)",
+   "mushroom-star-color-3": "rgba(91, 255, 1, 1.0)",
+   "mushroom-star-color-4": "rgba(0, 240, 236, 1.0)",
+   "mushroom-star-color-5": "rgba(0, 240, 236, 1.0)"
+  },
+  "slots": [
+   "uScaleStyle",
+   "uSparkCount",
+   "uSparkColor",
+   "uSparkRotation",
+   "uRaysColor",
+   "uRingCount",
+   "uRingRotation",
+   "uStarCount",
+   "uStarColor0",
+   "uStarColor1",
+   "uStarColor2",
+   "uStarColor3",
+   "uStarColor4",
+   "uStarColor5",
+   "uSeed"
+  ]
+ },
+ {
+  "nick": "paint-brush",
+  "label": "Paint Brush",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "paint-brush-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Brush Size",
+    "kind": "slider",
+    "key": "paint-brush-size",
+    "min": 1.0,
+    "max": 4.0,
+    "digits": 0
+   }
+  ],
+  "inputs": {
+   "uBrushSize": "paint-brush-size"
+  },
+  "defaults": {
+   "paint-brush-enable-effect": false,
+   "paint-brush-animation-time": 1000,
+   "paint-brush-size": 3
+  },
+  "slots": [
+   "uBrushSize"
+  ]
+ },
+ {
+  "nick": "pixelate",
+  "label": "Pixelate",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "pixelate-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Noise",
+    "kind": "slider",
+    "key": "pixelate-noise",
+    "min": 1.0,
+    "max": 100.0,
+    "digits": 0
+   },
+   {
+    "title": "Pixel Size",
+    "kind": "slider",
+    "key": "pixelate-pixel-size",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 0
+   }
+  ],
+  "inputs": {
+   "uNoise": "pixelate-noise",
+   "uPixelSize": "pixelate-pixel-size"
+  },
+  "defaults": {
+   "pixelate-enable-effect": false,
+   "pixelate-animation-time": 500,
+   "pixelate-noise": 40.0,
+   "pixelate-pixel-size": 10
+  },
+  "slots": [
+   "uNoise",
+   "uPixelSize"
+  ]
+ },
+ {
+  "nick": "pixel-wheel",
+  "label": "Pixel Wheel",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "pixel-wheel-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Spoke Count",
+    "kind": "slider",
+    "key": "pixel-wheel-spoke-count",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 0
+   },
+   {
+    "title": "Pixel Size",
+    "kind": "slider",
+    "key": "pixel-wheel-pixel-size",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 0
+   }
+  ],
+  "inputs": {
+   "uPixelSize": "pixel-wheel-pixel-size",
+   "uSpokeCount": "pixel-wheel-spoke-count"
+  },
+  "defaults": {
+   "pixel-wheel-enable-effect": false,
+   "pixel-wheel-animation-time": 300,
+   "pixel-wheel-spoke-count": 12,
+   "pixel-wheel-pixel-size": 10.0
+  },
+  "slots": [
+   "uPixelSize",
+   "uSpokeCount"
+  ]
+ },
+ {
+  "nick": "pixel-wipe",
+  "label": "Pixel Wipe",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "pixel-wipe-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Pixel Size",
+    "kind": "slider",
+    "key": "pixel-wipe-pixel-size",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 0
+   }
+  ],
+  "inputs": {
+   "uPixelSize": "pixel-wipe-pixel-size"
+  },
+  "defaults": {
+   "pixel-wipe-enable-effect": false,
+   "pixel-wipe-animation-time": 1000,
+   "pixel-wipe-pixel-size": 10
+  },
+  "slots": [
+   "uPixelSize",
+   "uStartPos"
+  ]
+ },
+ {
+  "nick": "portal",
+  "label": "Portal",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "portal-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Rotation Speed",
+    "kind": "slider",
+    "key": "portal-rotation-speed",
+    "min": -2.0,
+    "max": 2.0,
+    "digits": 2
+   },
+   {
+    "title": "Whirling",
+    "kind": "slider",
+    "key": "portal-whirling",
+    "min": -2.0,
+    "max": 2.0,
+    "digits": 2
+   },
+   {
+    "title": "Details",
+    "kind": "slider",
+    "key": "portal-details",
+    "min": 1.0,
+    "max": 100.0,
+    "digits": 1
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "portal-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "portal-color",
+   "uDetails": "portal-details",
+   "uRotationSpeed": "portal-rotation-speed",
+   "uWhirling": "portal-whirling"
+  },
+  "defaults": {
+   "portal-enable-effect": false,
+   "portal-animation-time": 1250,
+   "portal-color": "rgb(121, 233, 24)",
+   "portal-rotation-speed": 0.3,
+   "portal-whirling": 1.0,
+   "portal-details": 15.0
+  },
+  "slots": [
+   "uSeed",
+   "uColor",
+   "uRotationSpeed",
+   "uWhirling",
+   "uDetails"
+  ]
+ },
+ {
+  "nick": "rgbwarp",
+  "label": "RGB Warp",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "rgbwarp-animation-time",
+    "min": 100.0,
+    "max": 5000.0,
+    "digits": 0
+   },
+   {
+    "title": "Brightness",
+    "kind": "slider",
+    "key": "rgbwarp-brightness",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Red Speed",
+    "kind": "slider",
+    "key": "rgbwarp-speed-r",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Green Speed",
+    "kind": "slider",
+    "key": "rgbwarp-speed-g",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Blue Speed",
+    "kind": "slider",
+    "key": "rgbwarp-speed-b",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   }
+  ],
+  "inputs": {
+   "uBrightness": "rgbwarp-brightness",
+   "uSpeedR": "rgbwarp-speed-r",
+   "uSpeedG": "rgbwarp-speed-g",
+   "uSpeedB": "rgbwarp-speed-b"
+  },
+  "defaults": {
+   "rgbwarp-enable-effect": false,
+   "rgbwarp-animation-time": 750,
+   "rgbwarp-brightness": 1.0,
+   "rgbwarp-speed-r": 1.0,
+   "rgbwarp-speed-g": 0.9,
+   "rgbwarp-speed-b": 0.8
+  },
+  "slots": [
+   "uBrightness",
+   "uSpeedR",
+   "uSpeedG",
+   "uSpeedB"
+  ]
+ },
+ {
+  "nick": "shredder",
+  "label": "Shredder",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "shredder-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Number of Strips",
+    "kind": "slider",
+    "key": "shredder-strips",
+    "min": 4.0,
+    "max": 40.0,
+    "digits": 0
+   },
+   {
+    "title": "Randomness",
+    "kind": "slider",
+    "key": "shredder-randomness",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Rough Edges",
+    "kind": "switch",
+    "key": "shredder-rough-edges"
+   }
+  ],
+  "inputs": {
+   "uStrips": "shredder-strips",
+   "uRandomness": "shredder-randomness",
+   "uRoughEdges": "shredder-rough-edges"
+  },
+  "defaults": {
+   "shredder-enable-effect": false,
+   "shredder-animation-time": 600,
+   "shredder-strips": 20,
+   "shredder-randomness": 0.7,
+   "shredder-rough-edges": true
+  },
+  "slots": [
+   "uStrips",
+   "uRandomness",
+   "uActorScale",
+   "uRoughEdges"
+  ]
+ },
+ {
+  "nick": "snap",
+  "label": "Snap of Disintegration",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "snap-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "snap-scale",
+    "min": 0.1,
+    "max": 20.0,
+    "digits": 2
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "snap-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uDustColor": "snap-color",
+   "uDustScale": "snap-scale"
+  },
+  "defaults": {
+   "snap-enable-effect": false,
+   "snap-animation-time": 1500,
+   "snap-scale": 3.0,
+   "snap-color": "rgb(50, 40, 35)"
+  },
+  "slots": [
+   "uDustColor",
+   "uSeed",
+   "uDustScale"
+  ]
+ },
+ {
+  "nick": "team-rocket",
+  "label": "Team Rocket",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "team-rocket-animation-time",
+    "min": 100.0,
+    "max": 5000.0,
+    "digits": 0
+   },
+   {
+    "title": "Animation Split",
+    "kind": "slider",
+    "key": "team-rocket-animation-split",
+    "min": 0.2,
+    "max": 0.8,
+    "digits": 2
+   },
+   {
+    "title": "Rotate Window",
+    "kind": "switch",
+    "key": "team-rocket-window-rotation"
+   },
+   {
+    "title": "Horizontal Sparkle Position",
+    "kind": "slider",
+    "key": "team-rocket-horizontal-sparkle-position",
+    "min": -1.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Vertical Sparkle Position",
+    "kind": "slider",
+    "key": "team-rocket-vertical-sparkle-position",
+    "min": -1.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Sparkle Size",
+    "kind": "slider",
+    "key": "team-rocket-sparkle-size",
+    "min": 0.5,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Sparkle Rotation",
+    "kind": "slider",
+    "key": "team-rocket-sparkle-rot",
+    "min": -1.0,
+    "max": 1.0,
+    "digits": 2
+   }
+  ],
+  "inputs": {
+   "uAnimationSplit": "team-rocket-animation-split",
+   "uHorizontalSparklePosition": "team-rocket-horizontal-sparkle-position",
+   "uVerticalSparklePosition": "team-rocket-vertical-sparkle-position",
+   "uWindowRotation": "team-rocket-window-rotation",
+   "uSparkleRot": "team-rocket-sparkle-rot",
+   "uSparkleSize": "team-rocket-sparkle-size"
+  },
+  "defaults": {
+   "team-rocket-enable-effect": false,
+   "team-rocket-animation-time": 1500,
+   "team-rocket-animation-split": 0.5,
+   "team-rocket-horizontal-sparkle-position": 0.0,
+   "team-rocket-vertical-sparkle-position": 0.5,
+   "team-rocket-window-rotation": true,
+   "team-rocket-sparkle-rot": 0.33,
+   "team-rocket-sparkle-size": 0.75
+  },
+  "slots": [
+   "uAnimationSplit",
+   "uHorizontalSparklePosition",
+   "uVerticalSparklePosition",
+   "uSparkleRot",
+   "uSparkleSize",
+   "uWindowRotation",
+   "uSeed"
+  ]
+ },
+ {
+  "nick": "trex",
+  "label": "T-Rex Attack",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "trex-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Claw Scratch Scale",
+    "kind": "slider",
+    "key": "trex-scratch-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 1
+   },
+   {
+    "title": "Claw Scratch Count",
+    "kind": "slider",
+    "key": "trex-scratch-count",
+    "min": 1.0,
+    "max": 50.0,
+    "digits": 0
+   },
+   {
+    "title": "Warp Effect",
+    "kind": "slider",
+    "key": "trex-scratch-warp",
+    "min": 0.0,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Flash Color",
+    "kind": "colors",
+    "keys": [
+     "trex-scratch-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uFlashColor": "trex-scratch-color",
+   "uClawSize": "trex-scratch-scale",
+   "uNumClaws": "trex-scratch-count",
+   "uWarpIntensity": "trex-scratch-warp"
+  },
+  "defaults": {
+   "trex-enable-effect": false,
+   "trex-animation-time": 1000,
+   "trex-scratch-color": "rgb(170, 0, 0)",
+   "trex-scratch-scale": 1.0,
+   "trex-scratch-warp": 0.15,
+   "trex-scratch-count": 5
+  },
+  "slots": [
+   "uFlashColor",
+   "uSeed",
+   "uClawSize",
+   "uNumClaws",
+   "uWarpIntensity"
+  ]
+ },
+ {
+  "nick": "tv",
+  "label": "TV Effect",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "tv-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scaling",
+    "kind": "slider",
+    "key": "tv-scaling",
+    "min": 0.01,
+    "max": 1.0,
+    "digits": 2
+   },
+   {
+    "title": "Glowing Line",
+    "kind": "switch",
+    "key": "tv-glowing-line"
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "tv-effect-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "tv-effect-color",
+   "uScaling": "tv-scaling",
+   "uGlowingLine": "tv-glowing-line"
+  },
+  "defaults": {
+   "tv-enable-effect": false,
+   "tv-animation-time": 400,
+   "tv-effect-color": "rgb(255, 255, 255)",
+   "tv-scaling": 0.5,
+   "tv-glowing-line": false,
+   "tv-glitch-enable-effect": false,
+   "tv-glitch-animation-time": 750,
+   "tv-glitch-scale": 1.0,
+   "tv-glitch-strength": 2.0,
+   "tv-glitch-speed": 2.0,
+   "tv-glitch-color": "rgb(100, 160, 255)"
+  },
+  "slots": [
+   "uColor",
+   "uScaling",
+   "uGlowingLine"
+  ]
+ },
+ {
+  "nick": "tv-glitch",
+  "label": "TV Glitch",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "tv-glitch-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "tv-glitch-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Strength",
+    "kind": "slider",
+    "key": "tv-glitch-strength",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Speed",
+    "kind": "slider",
+    "key": "tv-glitch-speed",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "tv-glitch-color"
+    ]
+   }
+  ],
+  "inputs": {
+   "uColor": "tv-glitch-color",
+   "uScale": "tv-glitch-scale",
+   "uStrength": "tv-glitch-strength",
+   "uSpeed": "tv-glitch-speed"
+  },
+  "defaults": {
+   "tv-glitch-enable-effect": false,
+   "tv-glitch-animation-time": 750,
+   "tv-glitch-scale": 1.0,
+   "tv-glitch-strength": 2.0,
+   "tv-glitch-speed": 2.0,
+   "tv-glitch-color": "rgb(100, 160, 255)"
+  },
+  "slots": [
+   "uColor",
+   "uSeed",
+   "uScale",
+   "uStrength",
+   "uSpeed"
+  ]
+ },
+ {
+  "nick": "venetian-blinds",
+  "label": "Venetian Blinds",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "venetian-blinds-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Number of Slats",
+    "kind": "slider",
+    "key": "venetian-blinds-slats",
+    "min": 2.0,
+    "max": 15.0,
+    "digits": 0
+   },
+   {
+    "title": "Delay",
+    "kind": "slider",
+    "key": "venetian-blinds-delay",
+    "min": 0.0,
+    "max": 0.7,
+    "digits": 2
+   },
+   {
+    "title": "Perspective",
+    "kind": "switch",
+    "key": "venetian-blinds-perspective"
+   },
+   {
+    "title": "Pull Up",
+    "kind": "switch",
+    "key": "venetian-blinds-pull-up"
+   }
+  ],
+  "inputs": {
+   "uSlats": "venetian-blinds-slats",
+   "uDelay": "venetian-blinds-delay",
+   "uPerspective": "venetian-blinds-perspective",
+   "uPullUp": "venetian-blinds-pull-up"
+  },
+  "defaults": {
+   "venetian-blinds-enable-effect": false,
+   "venetian-blinds-animation-time": 700,
+   "venetian-blinds-slats": 9,
+   "venetian-blinds-delay": 0.4,
+   "venetian-blinds-perspective": false,
+   "venetian-blinds-pull-up": false
+  },
+  "slots": [
+   "uSlats",
+   "uDelay",
+   "uPerspective",
+   "uPullUp"
+  ]
+ },
+ {
+  "nick": "wisps",
+  "label": "Wisps",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "wisps-animation-time",
+    "min": 100.0,
+    "max": 3000.0,
+    "digits": 0
+   },
+   {
+    "title": "Scale",
+    "kind": "slider",
+    "key": "wisps-scale",
+    "min": 0.1,
+    "max": 10.0,
+    "digits": 2
+   },
+   {
+    "title": "Color",
+    "kind": "colors",
+    "keys": [
+     "wisps-color-1",
+     "wisps-color-2",
+     "wisps-color-3"
+    ]
+   }
+  ],
+  "inputs": {
+   "uScale": "wisps-scale",
+   "uColor1": "wisps-color-1",
+   "uColor2": "wisps-color-2",
+   "uColor3": "wisps-color-3"
+  },
+  "defaults": {
+   "wisps-enable-effect": false,
+   "wisps-animation-time": 1500,
+   "wisps-scale": 1.0,
+   "wisps-color-1": "rgb(255, 100, 200)",
+   "wisps-color-2": "rgb(100, 100, 255)",
+   "wisps-color-3": "rgb(100, 200, 255)"
+  },
+  "slots": [
+   "uSeed",
+   "uScale",
+   "uColor1",
+   "uColor2",
+   "uColor3"
+  ]
+ },
+ {
+  "nick": "wormhole",
+  "label": "Wormhole",
+  "rows": [
+   {
+    "title": "Animation Time [ms]",
+    "kind": "slider",
+    "key": "wormhole-animation-time",
+    "min": 500.0,
+    "max": 10000.0,
+    "digits": 0
+   },
+   {
+    "title": "Void Size",
+    "kind": "slider",
+    "key": "wormhole-void-size",
+    "min": 0.2,
+    "max": 0.9,
+    "digits": 2
+   },
+   {
+    "title": "Tunnel Depth",
+    "kind": "slider",
+    "key": "wormhole-tunnel-depth",
+    "min": 0.25,
+    "max": 3.0,
+    "digits": 2
+   },
+   {
+    "title": "Funnel Size",
+    "kind": "slider",
+    "key": "wormhole-funnel-size",
+    "min": 1.0,
+    "max": 2.5,
+    "digits": 2
+   },
+   {
+    "title": "Bounce",
+    "subtitle": "How much the desktop bounces when the effect lands (0 = no bounce).",
+    "kind": "slider",
+    "key": "wormhole-bounce",
+    "min": 0.0,
+    "max": 0.7,
+    "digits": 2
+   }
+  ],
+  "inputs": {},
+  "defaults": {
+   "wormhole-enable-effect": false,
+   "wormhole-animation-time": 2000,
+   "wormhole-void-size": 0.65,
+   "wormhole-tunnel-depth": 1.0,
+   "wormhole-funnel-size": 1.35,
+   "wormhole-bounce": 0.5
+  },
+  "slots": [
+   "uCenter",
+   "uAxes",
+   "uFrameHalf",
+   "uVoidSize",
+   "uTunnelDepth",
+   "uBounce"
+  ]
+ }
+]

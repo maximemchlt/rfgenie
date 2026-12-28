@@ -1,0 +1,50 @@
+# A tag vX.Y.Z builds the two zips from the tagged source and attaches them to that tag's release.
+name: release
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-msvc,aarch64-pc-windows-msvc && rustup default stable
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - run: cargo build --release --locked --target aarch64-pc-windows-msvc
+      - name: Zips
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir out
+          for pair in x86_64:x64 aarch64:arm64; do
+            dir=pack-${pair#*:}
+            mkdir $dir
+            cp target/${pair%:*}-pc-windows-msvc/release/rfgenie.exe LICENSE README.md THIRD-PARTY-NOTICES.md $dir/
+            (cd $dir && 7z a ../out/rfgenie-$version-${pair#*:}.zip .)
+          done
+          cp assets/icon.png out/rfgenie-256.png
+          cd out && sha256sum * | tee SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: out/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --title "rfgenie ${GITHUB_REF_NAME#v}" --generate-notes
