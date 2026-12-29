@@ -56,6 +56,7 @@ struct Look {
     material: String,
     font: String,
     korean: bool,
+    title: String,
     zoom: f32,
     window: Color32,
     content: Color32,
@@ -91,6 +92,7 @@ fn look() -> Look {
     config::speak(file["language"].as_str());
     let mut look = look_of(&file, config::dark());
     look.korean = config::korean();
+    look.title = tr(TITLE).into();
     look
 }
 
@@ -107,6 +109,7 @@ fn look_of(file: &Value, windows_dark: bool) -> Look {
         material: file["material"].as_str().unwrap_or("mica").into(),
         font: file["font"].as_str().unwrap_or("Segoe UI Variable Text").into(),
         korean: false,
+        title: TITLE.into(),
         zoom: (file["text_percent"].as_f64().unwrap_or(100.0) as f32 / 100.0).clamp(0.5, 2.0),
         window: color("window", "#20202066", "#F3F3F366"),
         content: color("content", "#14141473", "#FFFFFF80"),
@@ -170,7 +173,7 @@ struct Settings {
 /// The word and the switch beside it, laid out from the right.
 fn switch(ui: &mut Ui, look: &Look, on: bool, name: &str) -> bool {
     let (r, response) = ui.allocate_exact_size(vec2(40.0, 20.0), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, true, on, name));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, true, on, tr(name)));
     let t = ui.ctx().animate_bool_with_time(response.id, on, 0.12);
     let p = ui.painter();
     if on {
@@ -348,7 +351,7 @@ impl Settings {
 
         let (track, response) = ui.allocate_exact_size(vec2(220.0, 34.0), Sense::click_and_drag());
         let title = r["title"].as_str().unwrap_or_default();
-        response.widget_info(|| egui::WidgetInfo::slider(true, now as f64, title));
+        response.widget_info(|| egui::WidgetInfo::slider(true, now as f64, tr(title)));
         let track = track.shrink2(vec2(9.0, 0.0));
         if let Some(p) = response.interact_pointer_pos().filter(|_| response.is_pointer_button_down_on()) {
             new = min + (max - min) * ((p.x - track.left()) / track.width()).clamp(0.0, 1.0);
@@ -801,17 +804,28 @@ fn edges(ui: &Ui, whole: Rect) -> bool {
     true
 }
 
+/// The stable app identity is unchanged; look up all possible translated native titles.
+fn settings_window() -> HWND {
+    crate::language::title_candidates(TITLE)
+        .into_iter()
+        .find_map(|title| unsafe { FindWindowW(None, &HSTRING::from(title)) }.ok())
+        .unwrap_or_default()
+}
+
 impl Settings {
     /// As rustyfiles looks now.
     fn follow(&mut self, ctx: &egui::Context) -> Look {
         let look = look();
         let first = self.window.is_invalid();
         if first {
-            self.window = unsafe { FindWindowW(None, &HSTRING::from(TITLE)) }.unwrap_or_default();
+            self.window = settings_window();
         }
         if first || look != self.look {
             if first || look.font != self.look.font || look.korean != self.look.korean {
                 ctx.set_fonts(fonts(&look.font, look.korean));
+            }
+            if first || look.title != self.look.title {
+                ctx.send_viewport_cmd(ViewportCommand::Title(look.title.clone()));
             }
             ctx.set_zoom_factor(look.zoom);
             style(ctx, &look);
@@ -1020,7 +1034,8 @@ pub fn run() {
     // one window is enough: the first is brought forward
     let _one = unsafe { CreateMutexW(None, false, w!("Local\\rfgenie-settings")) };
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
-        if let Ok(h) = unsafe { FindWindowW(None, &HSTRING::from(TITLE)) } {
+        let h = settings_window();
+        if !h.is_invalid() {
             unsafe {
                 if IsIconic(h).as_bool() {
                     let _ = ShowWindow(h, SW_RESTORE);
@@ -1030,7 +1045,7 @@ pub fn run() {
         }
         return;
     }
-    let viewport = egui::ViewportBuilder::default().with_title(TITLE).with_inner_size([650.0, 750.0]).with_min_inner_size([560.0, 360.0]).with_decorations(false).with_transparent(true).with_icon(icon());
+    let viewport = egui::ViewportBuilder::default().with_title(tr(TITLE)).with_inner_size([650.0, 750.0]).with_min_inner_size([560.0, 360.0]).with_decorations(false).with_transparent(true).with_icon(icon());
     let options = eframe::NativeOptions { viewport, centered: true, ..Default::default() };
     let done = eframe::run_native(TITLE, options, Box::new(|c| {
         let look = look();
@@ -1101,7 +1116,7 @@ mod tests {
             for text in ANIMATIONS.iter().chain(&WINDOWS).chain(&SCHEMES).chain(&POWERS).chain(&PLANS) {
                 assert!(words.contains_key(*text), "{text}");
             }
-            for start in ["tr(\"", "EDGE, \"", "button(ui, &look, \"", "item(ui, &look, \"", "heading(ui, &look, \"", "link(\""] {
+            for start in ["tr(\"", "EDGE, \"", "button(ui, &look, \"", "item(ui, &look, \"", "heading(ui, &look, \"", "link(\"", "HEART, \"", "EYE, \"", "TARGET, \"", "CLEAR, \""] {
                 for part in source.split(start).skip(1) {
                     let text = part.split('"').next().unwrap();
                     assert!(text == "rfgenie" || words.contains_key(text), "{text}");

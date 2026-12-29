@@ -84,6 +84,13 @@ fn translate(language: Language, english: &str) -> &str {
     dictionary.get(english).map_or(english, String::as_str)
 }
 
+/// All titles the settings window may have, so the single-instance lookup
+/// still finds it after a language change.
+pub fn title_candidates(english: &'static str) -> [&'static str; 3] {
+    [Language::English, Language::French, Language::Korean]
+        .map(|language| translate(language, english))
+}
+
 /// Unknown strings (including user-provided content) retain their original value.
 pub fn tr(english: &str) -> &str {
     translate(active(), english)
@@ -105,6 +112,19 @@ mod tests {
         assert_eq!(select(None, || 0x0412), Language::Korean);
         assert_eq!(select(None, || 0x040c), Language::French);
         assert_eq!(select(None, || 0x0409), Language::English);
+    }
+
+    #[test]
+    fn window_lookup_recognizes_every_localized_title() {
+        assert_eq!(
+            title_candidates("rfgenie: window animations"),
+            [
+                "rfgenie: window animations",
+                "rfgenie : animations des fenêtres",
+                "rfgenie: 창 애니메이션",
+            ]
+        );
+        assert_eq!(translate(Language::Korean, "Menu"), "메뉴");
     }
 
     #[test]
