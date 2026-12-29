@@ -129,6 +129,8 @@ pub struct Store {
     pub active: usize,
     pub reopen: bool,
     pub open: bool,
+    /// "auto" (rustyfiles, else Windows), "en", "fr", "zh" or "ko".
+    pub language: String,
 }
 
 impl Default for Store {
@@ -138,7 +140,7 @@ impl Default for Store {
         p.enable(GENIE, true);
         p.enable(index("fire").unwrap_or(GENIE + 1), false);
         p.set(WINDOW, json!(1));
-        Store { profiles: vec![p], active: 0, reopen: true, open: true }
+        Store { profiles: vec![p], active: 0, reopen: true, open: true, language: "auto".into() }
     }
 }
 
@@ -154,7 +156,7 @@ impl Store {
     /// Whatever cannot be read is as it was made: a file edited by hand must not stop the program.
     fn parse(text: &str) -> Store {
         let v: Value = serde_json::from_str(text).unwrap_or_default();
-        let mut s = Store { reopen: v["reopen"].as_bool().unwrap_or(true), open: v["open"].as_bool().unwrap_or(true), ..Store::default() };
+        let mut s = Store { reopen: v["reopen"].as_bool().unwrap_or(true), open: v["open"].as_bool().unwrap_or(true), language: v["language"].as_str().unwrap_or("auto").into(), ..Store::default() };
         let profiles: Vec<Profile> = v["profiles"].as_array().into_iter().flatten().filter_map(|p| p.as_object().cloned().map(Profile)).collect();
         if !profiles.is_empty() {
             s.active = v["active"].as_u64().map_or(0, |a| a as usize).min(profiles.len() - 1);
@@ -191,7 +193,7 @@ impl Store {
         let file = file();
         std::fs::create_dir_all(file.parent().unwrap_or(&file))?;
         let profiles: Vec<&Map<String, Value>> = self.profiles.iter().map(|p| &p.0).collect();
-        let text = format!("{:#}\n", json!({ "active": self.active, "reopen": self.reopen, "open": self.open, "profiles": profiles }));
+        let text = format!("{:#}\n", json!({ "active": self.active, "reopen": self.reopen, "open": self.open, "language": self.language, "profiles": profiles }));
         // (in one step: the other program may be reading it)
         let new = file.with_extension("new");
         std::fs::write(&new, text)?;
@@ -231,7 +233,7 @@ pub fn registry(path: &str, name: &str) -> Option<u32> {
 }
 
 pub use crate::language::{french, korean, tr};
-/// The language to speak: rustyfiles', else Windows'. French, Korean or English for all others.
+/// Select English, French, Chinese or Korean; otherwise follow Windows.
 pub fn speak(language: Option<&str>) {
     crate::language::set(crate::language::select(language, || unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() }));
 }

@@ -87,18 +87,25 @@ fn look_file() -> std::path::PathBuf {
 }
 
 /// What rustyfiles says it looks like; without it (or for what it leaves out), its dark or light theme, as Windows is.
-fn look() -> Look {
+fn look(saved: &str) -> Look {
     let file: Value = std::fs::read(look_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-    config::speak(file["language"].as_str());
+    config::speak(crate::language::preferred(saved, file["language"].as_str()));
     let mut look = look_of(&file, config::dark());
     look.korean = config::korean();
     look.title = tr(TITLE).into();
     look
 }
 
-/// Before any text is needed.
+/// The language rustyfiles asks its add-ons to speak, if it says one.
+fn look_language() -> Option<String> {
+    let file: Value = std::fs::read(look_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    file["language"].as_str().map(str::to_string)
+}
+
+/// Before any text is needed: rfgenie's own setting wins, "auto" follows rustyfiles, else Windows.
 pub fn speak() {
-    look();
+    let saved = Store::load().language;
+    config::speak(crate::language::preferred(&saved, look_language().as_deref()));
 }
 
 fn look_of(file: &Value, windows_dark: bool) -> Look {
@@ -575,6 +582,27 @@ impl Settings {
                     }
                 }
             });
+            rule(ui, &look);
+            row(ui, &look, EDGE, "Language", "Choose the language of this window.", 170.0, |ui| {
+                let shown = match self.store.language.as_str() {
+                    "en" => "English",
+                    "fr" => "French",
+                    "zh" => "Chinese",
+                    "ko" => "Korean",
+                    _ => "Follow rustyfiles / Windows",
+                };
+                let choose = button(ui, &look, shown, None);
+                let picked = menu(&choose, |ui| {
+                    [("auto", "Follow rustyfiles / Windows"), ("en", "English"), ("fr", "French"), ("zh", "Chinese"), ("ko", "Korean")]
+                        .into_iter()
+                        .fold(None, |p, (code, text)| if item(ui, &look, text, Some(self.store.language == code)) { Some(code) } else { p })
+                });
+                if let Some(Some(code)) = picked {
+                    config::speak(crate::language::preferred(code, look_language().as_deref()));
+                    self.store.language = code.into();
+                    self.dirty = true;
+                }
+            });
         });
         ui.add_space(24.0);
     }
@@ -815,7 +843,7 @@ fn settings_window() -> HWND {
 impl Settings {
     /// As rustyfiles looks now.
     fn follow(&mut self, ctx: &egui::Context) -> Look {
-        let look = look();
+        let look = look(&self.store.language);
         let first = self.window.is_invalid();
         if first {
             self.window = settings_window();
@@ -1021,8 +1049,10 @@ fn fonts(wanted: &str, korean: bool) -> egui::FontDefinitions {
     // egui does not use DirectWrite fallback; load Windows' Hangul fonts only when needed.
     let hangul = korean.then(|| add("malgun.ttf", folder.join("malgun.ttf"), None)).flatten();
     let hangul_bold = korean.then(|| add("malgunbd.ttf", folder.join("malgunbd.ttf"), None)).flatten();
-    let family = |first: Vec<Option<String>>| first.into_iter().chain([plain.clone(), symbols.clone(), emoji.clone()]).flatten().collect::<Vec<_>>();
-    let (words, strong, icons) = (family(vec![own.clone(), hangul.clone()]), family(vec![own_bold, own, bold, hangul_bold, hangul]), family(vec![signs, older]));
+    // Preserve the upstream Chinese fallback alongside the conditional Hangul fonts.
+    let [zh, zh_bold] = ["Deng.ttf", "Dengb.ttf"].map(|n| add(n, folder.join(n), None));
+    let family = |first: Vec<Option<String>>| first.into_iter().chain([plain.clone(), zh.clone(), symbols.clone(), emoji.clone()]).flatten().collect::<Vec<_>>();
+    let (words, strong, icons) = (family(vec![own.clone(), hangul.clone()]), family(vec![own_bold, own, bold, hangul_bold, hangul, zh_bold]), family(vec![signs, older]));
     f.families.insert(FontFamily::Monospace, words.clone());
     f.families.insert(FontFamily::Proportional, words);
     f.families.insert(FontFamily::Name("bold".into()), strong);
@@ -1048,7 +1078,8 @@ pub fn run() {
     let viewport = egui::ViewportBuilder::default().with_title(tr(TITLE)).with_inner_size([650.0, 750.0]).with_min_inner_size([560.0, 360.0]).with_decorations(false).with_transparent(true).with_icon(icon());
     let options = eframe::NativeOptions { viewport, centered: true, ..Default::default() };
     let done = eframe::run_native(TITLE, options, Box::new(|c| {
-        let look = look();
+        let store = Store::load();
+        let look = look(&store.language);
         c.egui_ctx.set_fonts(fonts(&look.font, look.korean));
         // (rustyfiles may change its look while the window is open)
         let ctx = c.egui_ctx.clone();
@@ -1064,7 +1095,7 @@ pub fn run() {
                 }
             }
         });
-        Ok(Box::new(Settings { store: Store::load(), dirty: false, unfolded: None, search: String::new(), editor: false, deleting: false, about: false, picking: None, typing: None, error: None, starts: crate::setup::started_with_windows().is_some(), window: HWND::default(), look }))
+        Ok(Box::new(Settings { store, dirty: false, unfolded: None, search: String::new(), editor: false, deleting: false, about: false, picking: None, typing: None, error: None, starts: crate::setup::started_with_windows().is_some(), window: HWND::default(), look }))
     }));
     if let Err(e) = done {
         unsafe { MessageBoxW(None, &HSTRING::from(format!("{}\n{e}", tr("The settings window could not be opened:"))), w!("rfgenie"), MB_ICONWARNING) };
@@ -1106,10 +1137,10 @@ mod tests {
         assert!(look_of(&Value::Null, true).dark && !look_of(&Value::Null, false).dark);
     }
 
-    /// Every text that the window shows is available in both translated languages.
+    /// Every text that the window shows is available in all three translated languages.
     #[test]
     fn speaks_translated_languages() {
-        for (app, effects) in [(include_str!("fr.json"), include_str!("../bmw/fr.json")), (include_str!("ko.json"), include_str!("../bmw/ko.json"))] {
+        for (app, effects) in [(include_str!("fr.json"), include_str!("../bmw/fr.json")), (include_str!("ko.json"), include_str!("../bmw/ko.json")), (include_str!("zh.json"), include_str!("../bmw/zh.json"))] {
             let words: serde_json::Map<String, Value> = serde_json::from_str(app).unwrap();
             let effects: serde_json::Map<String, Value> = serde_json::from_str(effects).unwrap();
             let source = include_str!("ui.rs").split("#[cfg(test)]").next().unwrap();
@@ -1138,5 +1169,21 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn dictionaries_have_the_same_keys() {
+        let fr: serde_json::Map<String, Value> = serde_json::from_str(include_str!("fr.json")).unwrap();
+        let zh: serde_json::Map<String, Value> = serde_json::from_str(include_str!("zh.json")).unwrap();
+        let ko: serde_json::Map<String, Value> = serde_json::from_str(include_str!("ko.json")).unwrap();
+        let fr_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/fr.json")).unwrap();
+        let zh_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/zh.json")).unwrap();
+        let ko_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/ko.json")).unwrap();
+        assert_eq!(fr.len(), zh.len());
+        assert_eq!(fr.len(), ko.len());
+        assert_eq!(fr_effects.len(), zh_effects.len());
+        assert_eq!(fr_effects.len(), ko_effects.len());
+        for key in fr.keys() { assert!(zh.contains_key(key) && ko.contains_key(key), "{key}"); }
+        for key in fr_effects.keys() { assert!(zh_effects.contains_key(key) && ko_effects.contains_key(key), "{key}"); }
     }
 }

@@ -8,7 +8,7 @@ matrix, broken glass, portal, T-Rex...). They play when a window is minimized or
 ![Some of the effects: closing on the left, opening on the right](assets/effects.png)
 
 - **Settings:** open rfgenie. Each effect has its options and a preview; profiles use other effects for some apps, dialogs, on battery...
-  The window follows rustyfiles' look. In English, French and Korean.
+  The window follows rustyfiles' look. In English, French, Simplified Chinese and Korean; choose a language in settings or follow rustyfiles / Windows.
 - **By itself, without rustyfiles' add-on page:** `rfgenie.exe --install` (a copy in `%LOCALAPPDATA%\rfgenie`, a start with Windows, a
   shortcut in the Start menu).
 - **Remove:** `rfgenie.exe --uninstall` puts all of that back, and deletes the settings (`%APPDATA%\rfgenie`).

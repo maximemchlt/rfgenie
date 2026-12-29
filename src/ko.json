@@ -77,5 +77,12 @@
  "Settings of the window animations": "창 애니메이션 설정",
  "Application": "애플리케이션",
  "Version": "버전",
- "Menu": "메뉴"
+ "Menu": "메뉴",
+ "Language": "언어",
+ "Choose the language of this window.": "이 창에 사용할 언어를 선택하세요.",
+ "Follow rustyfiles / Windows": "rustyfiles / Windows 설정 따르기",
+ "English": "영어",
+ "French": "프랑스어",
+ "Chinese": "중국어",
+ "Korean": "한국어"
 }
