@@ -43,7 +43,8 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
                 };
                 // (a flame)
                 write("\u{ECAD}", w!("Segoe Fluent Icons"), 96, 400, -140);
-                write(config::tr("Close this window to preview the effect!"), w!("Segoe UI"), 26, 700, 0);
+                let face = if config::korean() { w!("Malgun Gothic") } else { w!("Segoe UI") };
+                write(config::tr("Close this window to preview the effect!"), face, 26, 700, 0);
                 let _ = EndPaint(h, &ps);
             }
             WM_KEYDOWN if wp.0 == 0x1b => return SendMessageW(h, WM_CLOSE, None, None),

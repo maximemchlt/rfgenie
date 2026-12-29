@@ -2,10 +2,9 @@
 //! it holds), in %APPDATA%\rfgenie\settings.json. Written by the settings window, read by the program in the background.
 
 use serde_json::{Map, Value, json};
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicU8, Ordering::Relaxed};
+use std::sync::atomic::Ordering::Relaxed;
 
 /// An effect as `tools/import.py` found it: `nick`, `label`, `rows` (its page), `slots` and `inputs` (what its shader wants), `defaults`.
 pub fn effects() -> &'static [Value] {
@@ -130,7 +129,7 @@ pub struct Store {
     pub active: usize,
     pub reopen: bool,
     pub open: bool,
-    /// "auto" (rustyfiles, else Windows), "en", "fr" or "zh".
+    /// "auto" (rustyfiles, else Windows), "en", "fr", "zh" or "ko".
     pub language: String,
 }
 
@@ -233,53 +232,10 @@ pub fn registry(path: &str, name: &str) -> Option<u32> {
     Some(value)
 }
 
-/// 0 = English, 1 = French, 2 = Chinese; set at startup or when the user picks a language.
-static LANGUAGE: AtomicU8 = AtomicU8::new(0);
-
-/// The language to speak: rfgenie's setting, else rustyfiles', else Windows'.
-/// `None` (or "auto") falls back to Windows' UI language: French (0x0c), Chinese (0x04), English otherwise.
+pub use crate::language::{french, korean, tr};
+/// Select English, French, Chinese or Korean; otherwise follow Windows.
 pub fn speak(language: Option<&str>) {
-    let code = match language {
-        Some(l) if l.starts_with("fr") => "fr",
-        Some(l) if l.starts_with("zh") => "zh",
-        Some(l) if l.starts_with("en") => "en",
-        _ => {
-            let ui = unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff;
-            if ui == 0x0c { "fr" } else if ui == 0x04 { "zh" } else { "en" }
-        }
-    };
-    LANGUAGE.store(match code { "fr" => 1, "zh" => 2, _ => 0 }, Relaxed);
-}
-
-pub fn french() -> bool {
-    LANGUAGE.load(Relaxed) == 1
-}
-
-pub fn chinese() -> bool {
-    LANGUAGE.load(Relaxed) == 2
-}
-
-/// An English text in the language spoken. (What has no translation stays, and so does what is no text of the program's.)
-pub fn tr(english: &str) -> &str {
-    static FR: OnceLock<HashMap<String, String>> = OnceLock::new();
-    static ZH: OnceLock<HashMap<String, String>> = OnceLock::new();
-    let read = |s| serde_json::from_str::<HashMap<String, String>>(s).unwrap();
-    let words = if french() {
-        Some(FR.get_or_init(|| {
-            let mut all = read(include_str!("../bmw/fr.json"));
-            all.extend(read(include_str!("fr.json")));
-            all
-        }))
-    } else if chinese() {
-        Some(ZH.get_or_init(|| {
-            let mut all = read(include_str!("../bmw/zh.json"));
-            all.extend(read(include_str!("zh.json")));
-            all
-        }))
-    } else {
-        None
-    };
-    words.and_then(|w| w.get(english)).map_or(english.trim_end(), String::as_str)
+    crate::language::set(crate::language::select(language, || unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() }));
 }
 
 /// The file of a font of Windows', by its name there ("Arial (TrueType)").

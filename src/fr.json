@@ -76,10 +76,13 @@
  "Preview of": "Aperçu pour",
  "Settings of the window animations": "Réglages des animations de fenêtres",
  "Application": "Application",
+ "Version": "Version",
+ "Menu": "Menu",
  "Language": "Langue",
  "Choose the language of this window.": "Choisissez la langue de cette fenêtre.",
  "Follow rustyfiles / Windows": "Comme rustyfiles / Windows",
  "English": "Anglais",
  "French": "Français",
- "Chinese": "Chinois"
+ "Chinese": "Chinois",
+ "Korean": "Coréen"
 }

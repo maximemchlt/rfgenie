@@ -55,6 +55,8 @@ struct Look {
     dark: bool,
     material: String,
     font: String,
+    korean: bool,
+    title: String,
     zoom: f32,
     window: Color32,
     content: Color32,
@@ -85,9 +87,13 @@ fn look_file() -> std::path::PathBuf {
 }
 
 /// What rustyfiles says it looks like; without it (or for what it leaves out), its dark or light theme, as Windows is.
-fn look() -> Look {
+fn look(saved: &str) -> Look {
     let file: Value = std::fs::read(look_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-    look_of(&file, config::dark())
+    config::speak(crate::language::preferred(saved, file["language"].as_str()));
+    let mut look = look_of(&file, config::dark());
+    look.korean = config::korean();
+    look.title = tr(TITLE).into();
+    look
 }
 
 /// The language rustyfiles asks its add-ons to speak, if it says one.
@@ -99,11 +105,7 @@ fn look_language() -> Option<String> {
 /// Before any text is needed: rfgenie's own setting wins, "auto" follows rustyfiles, else Windows.
 pub fn speak() {
     let saved = Store::load().language;
-    if saved == "auto" {
-        config::speak(look_language().as_deref());
-    } else {
-        config::speak(Some(&saved));
-    }
+    config::speak(crate::language::preferred(&saved, look_language().as_deref()));
 }
 
 fn look_of(file: &Value, windows_dark: bool) -> Look {
@@ -113,6 +115,8 @@ fn look_of(file: &Value, windows_dark: bool) -> Look {
         dark,
         material: file["material"].as_str().unwrap_or("mica").into(),
         font: file["font"].as_str().unwrap_or("Segoe UI Variable Text").into(),
+        korean: false,
+        title: TITLE.into(),
         zoom: (file["text_percent"].as_f64().unwrap_or(100.0) as f32 / 100.0).clamp(0.5, 2.0),
         window: color("window", "#20202066", "#F3F3F366"),
         content: color("content", "#14141473", "#FFFFFF80"),
@@ -176,7 +180,7 @@ struct Settings {
 /// The word and the switch beside it, laid out from the right.
 fn switch(ui: &mut Ui, look: &Look, on: bool, name: &str) -> bool {
     let (r, response) = ui.allocate_exact_size(vec2(40.0, 20.0), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, true, on, name));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, true, on, tr(name)));
     let t = ui.ctx().animate_bool_with_time(response.id, on, 0.12);
     let p = ui.painter();
     if on {
@@ -354,7 +358,7 @@ impl Settings {
 
         let (track, response) = ui.allocate_exact_size(vec2(220.0, 34.0), Sense::click_and_drag());
         let title = r["title"].as_str().unwrap_or_default();
-        response.widget_info(|| egui::WidgetInfo::slider(true, now as f64, title));
+        response.widget_info(|| egui::WidgetInfo::slider(true, now as f64, tr(title)));
         let track = track.shrink2(vec2(9.0, 0.0));
         if let Some(p) = response.interact_pointer_pos().filter(|_| response.is_pointer_button_down_on()) {
             new = min + (max - min) * ((p.x - track.left()) / track.width()).clamp(0.0, 1.0);
@@ -451,9 +455,9 @@ impl Settings {
                     // (the fire's own colours are not used then)
                     ui.add_enabled_ui(!(keys[0] == "fire-color-1" && self.profile().on("fire-random-color")), |ui| {
                         ui.spacing_mut().interact_size = vec2(40.0, 28.0);
-                        for key in keys.iter().rev() {
+                        for (index, key) in keys.iter().enumerate().rev() {
                             let mut c = self.profile().color(key).map(|v| (v * 255.0).round() as u8);
-                            if ui.push_id(key, |ui| ui.color_edit_button_srgba_unmultiplied(&mut c)).inner.changed() {
+                            if ui.push_id(key, |ui| crate::color_swatch::show(ui, &mut c, tr(title), index, keys.len())).inner.changed() {
                                 self.set(key, json!(config::color_text(c.map(|v| v as f32 / 255.0))));
                             }
                         }
@@ -584,20 +588,17 @@ impl Settings {
                     "en" => "English",
                     "fr" => "French",
                     "zh" => "Chinese",
+                    "ko" => "Korean",
                     _ => "Follow rustyfiles / Windows",
                 };
                 let choose = button(ui, &look, shown, None);
                 let picked = menu(&choose, |ui| {
-                    [("auto", "Follow rustyfiles / Windows"), ("en", "English"), ("fr", "French"), ("zh", "Chinese")]
+                    [("auto", "Follow rustyfiles / Windows"), ("en", "English"), ("fr", "French"), ("zh", "Chinese"), ("ko", "Korean")]
                         .into_iter()
                         .fold(None, |p, (code, text)| if item(ui, &look, text, Some(self.store.language == code)) { Some(code) } else { p })
                 });
                 if let Some(Some(code)) = picked {
-                    if code == "auto" {
-                        config::speak(look_language().as_deref());
-                    } else {
-                        config::speak(Some(code));
-                    }
+                    config::speak(crate::language::preferred(code, look_language().as_deref()));
                     self.store.language = code.into();
                     self.dirty = true;
                 }
@@ -831,17 +832,28 @@ fn edges(ui: &Ui, whole: Rect) -> bool {
     true
 }
 
+/// The stable app identity is unchanged; look up all possible translated native titles.
+fn settings_window() -> HWND {
+    crate::language::title_candidates(TITLE)
+        .into_iter()
+        .find_map(|title| unsafe { FindWindowW(None, &HSTRING::from(title)) }.ok())
+        .unwrap_or_default()
+}
+
 impl Settings {
     /// As rustyfiles looks now.
     fn follow(&mut self, ctx: &egui::Context) -> Look {
-        let look = look();
+        let look = look(&self.store.language);
         let first = self.window.is_invalid();
         if first {
-            self.window = unsafe { FindWindowW(None, &HSTRING::from(TITLE)) }.unwrap_or_default();
+            self.window = settings_window();
         }
         if first || look != self.look {
-            if first || look.font != self.look.font {
-                ctx.set_fonts(fonts(&look.font));
+            if first || look.font != self.look.font || look.korean != self.look.korean {
+                ctx.set_fonts(fonts(&look.font, look.korean));
+            }
+            if first || look.title != self.look.title {
+                ctx.send_viewport_cmd(ViewportCommand::Title(look.title.clone()));
             }
             ctx.set_zoom_factor(look.zoom);
             style(ctx, &look);
@@ -939,7 +951,7 @@ impl eframe::App for Settings {
         }
         if self.about {
             let from = tr("The effects and this window come from Burn-My-Windows, a GNOME extension by Simon Schneegans and its contributors, adapted here for Windows and rustyfiles. The genie is not one of them.");
-            let text = format!("Version {}\n\n{from}\n\n{}", env!("CARGO_PKG_VERSION"), tr("Free software under the GPL-3.0 or later, without any warranty."));
+            let text = format!("{} {}\n\n{from}\n\n{}", tr("Version"), env!("CARGO_PKG_VERSION"), tr("Free software under the GPL-3.0 or later, without any warranty."));
             self.dialog(&ctx, "rfgenie", &text, |me, ui| {
                 if button(ui, &me.look, "Close", Some(me.look.accent)).clicked() {
                     me.about = false;
@@ -1015,7 +1027,7 @@ fn style(ctx: &egui::Context, look: &Look) {
 }
 
 /// rustyfiles' font if it is one of Windows' (its own are inside its program), and Windows' for the rest: none has to be brought along.
-fn fonts(wanted: &str) -> egui::FontDefinitions {
+fn fonts(wanted: &str, korean: bool) -> egui::FontDefinitions {
     let mut f = egui::FontDefinitions::empty();
     let folder = std::path::PathBuf::from(std::env::var_os("WINDIR").unwrap_or("C:\\Windows".into())).join("Fonts");
     let mut add = |name: &str, file: std::path::PathBuf, weight: Option<f32>| {
@@ -1034,10 +1046,13 @@ fn fonts(wanted: &str) -> egui::FontDefinitions {
     let own = if variable { add("own", all.clone(), Some(400.0)) } else { named("").and_then(|p| add("own", p, None)) };
     let own_bold = if variable { add("own bold", all, Some(600.0)) } else { named(" Semibold").or_else(|| named(" Bold")).and_then(|p| add("own bold", p, None)) };
     let [plain, bold, signs, older, symbols, emoji] = ["segoeui.ttf", "seguisb.ttf", "SegoeIcons.ttf", "segmdl2.ttf", "seguisym.ttf", "seguiemj.ttf"].map(|n| add(n, folder.join(n), None));
-    // Deng (等线) is Windows' Chinese font: egui falls back to it for CJK glyphs that Segoe UI lacks.
+    // egui does not use DirectWrite fallback; load Windows' Hangul fonts only when needed.
+    let hangul = korean.then(|| add("malgun.ttf", folder.join("malgun.ttf"), None)).flatten();
+    let hangul_bold = korean.then(|| add("malgunbd.ttf", folder.join("malgunbd.ttf"), None)).flatten();
+    // Preserve the upstream Chinese fallback alongside the conditional Hangul fonts.
     let [zh, zh_bold] = ["Deng.ttf", "Dengb.ttf"].map(|n| add(n, folder.join(n), None));
     let family = |first: Vec<Option<String>>| first.into_iter().chain([plain.clone(), zh.clone(), symbols.clone(), emoji.clone()]).flatten().collect::<Vec<_>>();
-    let (words, strong, icons) = (family(vec![own.clone()]), family(vec![own_bold, own, bold, zh_bold]), family(vec![signs, older]));
+    let (words, strong, icons) = (family(vec![own.clone(), hangul.clone()]), family(vec![own_bold, own, bold, hangul_bold, hangul, zh_bold]), family(vec![signs, older]));
     f.families.insert(FontFamily::Monospace, words.clone());
     f.families.insert(FontFamily::Proportional, words);
     f.families.insert(FontFamily::Name("bold".into()), strong);
@@ -1049,7 +1064,8 @@ pub fn run() {
     // one window is enough: the first is brought forward
     let _one = unsafe { CreateMutexW(None, false, w!("Local\\rfgenie-settings")) };
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
-        if let Ok(h) = unsafe { FindWindowW(None, &HSTRING::from(TITLE)) } {
+        let h = settings_window();
+        if !h.is_invalid() {
             unsafe {
                 if IsIconic(h).as_bool() {
                     let _ = ShowWindow(h, SW_RESTORE);
@@ -1059,11 +1075,12 @@ pub fn run() {
         }
         return;
     }
-    let viewport = egui::ViewportBuilder::default().with_title(TITLE).with_inner_size([650.0, 750.0]).with_min_inner_size([560.0, 360.0]).with_decorations(false).with_transparent(true).with_icon(icon());
+    let viewport = egui::ViewportBuilder::default().with_title(tr(TITLE)).with_inner_size([650.0, 750.0]).with_min_inner_size([560.0, 360.0]).with_decorations(false).with_transparent(true).with_icon(icon());
     let options = eframe::NativeOptions { viewport, centered: true, ..Default::default() };
     let done = eframe::run_native(TITLE, options, Box::new(|c| {
-        let look = look();
-        c.egui_ctx.set_fonts(fonts(&look.font));
+        let store = Store::load();
+        let look = look(&store.language);
+        c.egui_ctx.set_fonts(fonts(&look.font, look.korean));
         // (rustyfiles may change its look while the window is open)
         let ctx = c.egui_ctx.clone();
         std::thread::spawn(move || {
@@ -1078,7 +1095,7 @@ pub fn run() {
                 }
             }
         });
-        Ok(Box::new(Settings { store: Store::load(), dirty: false, unfolded: None, search: String::new(), editor: false, deleting: false, about: false, picking: None, typing: None, error: None, starts: crate::setup::started_with_windows().is_some(), window: HWND::default(), look }))
+        Ok(Box::new(Settings { store, dirty: false, unfolded: None, search: String::new(), editor: false, deleting: false, about: false, picking: None, typing: None, error: None, starts: crate::setup::started_with_windows().is_some(), window: HWND::default(), look }))
     }));
     if let Err(e) = done {
         unsafe { MessageBoxW(None, &HSTRING::from(format!("{}\n{e}", tr("The settings window could not be opened:"))), w!("rfgenie"), MB_ICONWARNING) };
@@ -1120,20 +1137,36 @@ mod tests {
         assert!(look_of(&Value::Null, true).dark && !look_of(&Value::Null, false).dark);
     }
 
-    /// Every text that the window shows has its French and Chinese.
+    /// Every text that the window shows is available in all three translated languages.
     #[test]
-    fn speaks_french() {
-        let french: serde_json::Map<String, Value> = serde_json::from_str(include_str!("fr.json")).unwrap();
-        let chinese: serde_json::Map<String, Value> = serde_json::from_str(include_str!("zh.json")).unwrap();
-        let source = include_str!("ui.rs").split("#[cfg(test)]").next().unwrap();
-        for text in ANIMATIONS.iter().chain(&WINDOWS).chain(&SCHEMES).chain(&POWERS).chain(&PLANS) {
-            assert!(french.contains_key(*text), "{text}");
-        }
-        for start in ["tr(\"", "EDGE, \"", "button(ui, &look, \"", "item(ui, &look, \"", "heading(ui, &look, \"", "link(\""] {
-            for part in source.split(start).skip(1) {
-                let text = part.split('"').next().unwrap();
-                assert!(text == "rfgenie" || french.contains_key(text), "{text}");
-                assert!(text == "rfgenie" || chinese.contains_key(text), "{text}");
+    fn speaks_translated_languages() {
+        for (app, effects) in [(include_str!("fr.json"), include_str!("../bmw/fr.json")), (include_str!("ko.json"), include_str!("../bmw/ko.json")), (include_str!("zh.json"), include_str!("../bmw/zh.json"))] {
+            let words: serde_json::Map<String, Value> = serde_json::from_str(app).unwrap();
+            let effects: serde_json::Map<String, Value> = serde_json::from_str(effects).unwrap();
+            let source = include_str!("ui.rs").split("#[cfg(test)]").next().unwrap();
+            for text in ANIMATIONS.iter().chain(&WINDOWS).chain(&SCHEMES).chain(&POWERS).chain(&PLANS) {
+                assert!(words.contains_key(*text), "{text}");
+            }
+            for start in ["tr(\"", "EDGE, \"", "button(ui, &look, \"", "item(ui, &look, \"", "heading(ui, &look, \"", "link(\"", "HEART, \"", "EYE, \"", "TARGET, \"", "CLEAR, \""] {
+                for part in source.split(start).skip(1) {
+                    let text = part.split('"').next().unwrap();
+                    assert!(text == "rfgenie" || words.contains_key(text), "{text}");
+                }
+            }
+            for effect in config::effects() {
+                let check = |text: &str| assert!(text.is_empty() || effects.get(text).and_then(Value::as_str).is_some_and(|v| !v.is_empty()), "{text}");
+                check(effect["label"].as_str().unwrap());
+                for row in effect["rows"].as_array().unwrap() {
+                    for key in ["title", "subtitle", "label"] {
+                        check(row[key].as_str().unwrap_or_default());
+                    }
+                    for item in row["items"].as_array().into_iter().flatten() {
+                        check(item.as_str().unwrap());
+                    }
+                    for preset in row["presets"].as_array().into_iter().flatten() {
+                        check(preset["name"].as_str().unwrap());
+                    }
+                }
             }
         }
     }
@@ -1142,11 +1175,15 @@ mod tests {
     fn dictionaries_have_the_same_keys() {
         let fr: serde_json::Map<String, Value> = serde_json::from_str(include_str!("fr.json")).unwrap();
         let zh: serde_json::Map<String, Value> = serde_json::from_str(include_str!("zh.json")).unwrap();
+        let ko: serde_json::Map<String, Value> = serde_json::from_str(include_str!("ko.json")).unwrap();
         let fr_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/fr.json")).unwrap();
         let zh_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/zh.json")).unwrap();
+        let ko_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/ko.json")).unwrap();
         assert_eq!(fr.len(), zh.len());
+        assert_eq!(fr.len(), ko.len());
         assert_eq!(fr_effects.len(), zh_effects.len());
-        for key in fr.keys() { assert!(zh.contains_key(key), "{key}"); }
-        for key in fr_effects.keys() { assert!(zh_effects.contains_key(key), "{key}"); }
+        assert_eq!(fr_effects.len(), ko_effects.len());
+        for key in fr.keys() { assert!(zh.contains_key(key) && ko.contains_key(key), "{key}"); }
+        for key in fr_effects.keys() { assert!(zh_effects.contains_key(key) && ko_effects.contains_key(key), "{key}"); }
     }
 }

@@ -7,11 +7,13 @@
 #![windows_subsystem = "windows"]
 
 mod cloak;
+mod color_swatch;
 mod config;
 mod dock;
 mod effects;
 mod genie;
 mod gpu;
+mod language;
 mod preview;
 mod setup;
 mod ui;
