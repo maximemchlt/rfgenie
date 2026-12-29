@@ -75,5 +75,11 @@
  "Close this window to preview the effect!": "Fermez cette fenêtre pour un aperçu de l'effet !",
  "Preview of": "Aperçu pour",
  "Settings of the window animations": "Réglages des animations de fenêtres",
- "Application": "Application"
+ "Application": "Application",
+ "Language": "Langue",
+ "Choose the language of this window.": "Choisissez la langue de cette fenêtre.",
+ "Follow rustyfiles / Windows": "Comme rustyfiles / Windows",
+ "English": "Anglais",
+ "French": "Français",
+ "Chinese": "Chinois"
 }

@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::atomic::{AtomicU8, Ordering::Relaxed};
 
 /// An effect as `tools/import.py` found it: `nick`, `label`, `rows` (its page), `slots` and `inputs` (what its shader wants), `defaults`.
 pub fn effects() -> &'static [Value] {
@@ -130,6 +130,8 @@ pub struct Store {
     pub active: usize,
     pub reopen: bool,
     pub open: bool,
+    /// "auto" (rustyfiles, else Windows), "en", "fr" or "zh".
+    pub language: String,
 }
 
 impl Default for Store {
@@ -139,7 +141,7 @@ impl Default for Store {
         p.enable(GENIE, true);
         p.enable(index("fire").unwrap_or(GENIE + 1), false);
         p.set(WINDOW, json!(1));
-        Store { profiles: vec![p], active: 0, reopen: true, open: true }
+        Store { profiles: vec![p], active: 0, reopen: true, open: true, language: "auto".into() }
     }
 }
 
@@ -155,7 +157,7 @@ impl Store {
     /// Whatever cannot be read is as it was made: a file edited by hand must not stop the program.
     fn parse(text: &str) -> Store {
         let v: Value = serde_json::from_str(text).unwrap_or_default();
-        let mut s = Store { reopen: v["reopen"].as_bool().unwrap_or(true), open: v["open"].as_bool().unwrap_or(true), ..Store::default() };
+        let mut s = Store { reopen: v["reopen"].as_bool().unwrap_or(true), open: v["open"].as_bool().unwrap_or(true), language: v["language"].as_str().unwrap_or("auto").into(), ..Store::default() };
         let profiles: Vec<Profile> = v["profiles"].as_array().into_iter().flatten().filter_map(|p| p.as_object().cloned().map(Profile)).collect();
         if !profiles.is_empty() {
             s.active = v["active"].as_u64().map_or(0, |a| a as usize).min(profiles.len() - 1);
@@ -192,7 +194,7 @@ impl Store {
         let file = file();
         std::fs::create_dir_all(file.parent().unwrap_or(&file))?;
         let profiles: Vec<&Map<String, Value>> = self.profiles.iter().map(|p| &p.0).collect();
-        let text = format!("{:#}\n", json!({ "active": self.active, "reopen": self.reopen, "open": self.open, "profiles": profiles }));
+        let text = format!("{:#}\n", json!({ "active": self.active, "reopen": self.reopen, "open": self.open, "language": self.language, "profiles": profiles }));
         // (in one step: the other program may be reading it)
         let new = file.with_extension("new");
         std::fs::write(&new, text)?;
@@ -231,28 +233,53 @@ pub fn registry(path: &str, name: &str) -> Option<u32> {
     Some(value)
 }
 
-static FRENCH: AtomicBool = AtomicBool::new(false);
+/// 0 = English, 1 = French, 2 = Chinese; set at startup or when the user picks a language.
+static LANGUAGE: AtomicU8 = AtomicU8::new(0);
 
-/// The language to speak: rustyfiles', else Windows'. French, or English for all others.
+/// The language to speak: rfgenie's setting, else rustyfiles', else Windows'.
+/// `None` (or "auto") falls back to Windows' UI language: French (0x0c), Chinese (0x04), English otherwise.
 pub fn speak(language: Option<&str>) {
-    let french = language.map_or_else(|| unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff == 0x0c, |l| l.starts_with("fr"));
-    FRENCH.store(french, Relaxed);
+    let code = match language {
+        Some(l) if l.starts_with("fr") => "fr",
+        Some(l) if l.starts_with("zh") => "zh",
+        Some(l) if l.starts_with("en") => "en",
+        _ => {
+            let ui = unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff;
+            if ui == 0x0c { "fr" } else if ui == 0x04 { "zh" } else { "en" }
+        }
+    };
+    LANGUAGE.store(match code { "fr" => 1, "zh" => 2, _ => 0 }, Relaxed);
 }
 
 pub fn french() -> bool {
-    FRENCH.load(Relaxed)
+    LANGUAGE.load(Relaxed) == 1
+}
+
+pub fn chinese() -> bool {
+    LANGUAGE.load(Relaxed) == 2
 }
 
 /// An English text in the language spoken. (What has no translation stays, and so does what is no text of the program's.)
 pub fn tr(english: &str) -> &str {
-    static WORDS: OnceLock<HashMap<String, String>> = OnceLock::new();
-    let words = WORDS.get_or_init(|| {
-        let read = |s| serde_json::from_str::<HashMap<String, String>>(s).unwrap();
-        let mut all = read(include_str!("../bmw/fr.json"));
-        all.extend(read(include_str!("fr.json")));
-        all
-    });
-    if french() { words.get(english).map_or(english, String::as_str) } else { english.trim_end() }
+    static FR: OnceLock<HashMap<String, String>> = OnceLock::new();
+    static ZH: OnceLock<HashMap<String, String>> = OnceLock::new();
+    let read = |s| serde_json::from_str::<HashMap<String, String>>(s).unwrap();
+    let words = if french() {
+        Some(FR.get_or_init(|| {
+            let mut all = read(include_str!("../bmw/fr.json"));
+            all.extend(read(include_str!("fr.json")));
+            all
+        }))
+    } else if chinese() {
+        Some(ZH.get_or_init(|| {
+            let mut all = read(include_str!("../bmw/zh.json"));
+            all.extend(read(include_str!("zh.json")));
+            all
+        }))
+    } else {
+        None
+    };
+    words.and_then(|w| w.get(english)).map_or(english.trim_end(), String::as_str)
 }
 
 /// The file of a font of Windows', by its name there ("Arial (TrueType)").
