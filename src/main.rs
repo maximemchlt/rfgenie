@@ -12,6 +12,7 @@ mod dock;
 mod effects;
 mod genie;
 mod gpu;
+mod language;
 mod preview;
 mod setup;
 mod ui;

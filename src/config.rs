@@ -2,10 +2,9 @@
 //! it holds), in %APPDATA%\rfgenie\settings.json. Written by the settings window, read by the program in the background.
 
 use serde_json::{Map, Value, json};
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::atomic::Ordering::Relaxed;
 
 /// An effect as `tools/import.py` found it: `nick`, `label`, `rows` (its page), `slots` and `inputs` (what its shader wants), `defaults`.
 pub fn effects() -> &'static [Value] {
@@ -231,28 +230,10 @@ pub fn registry(path: &str, name: &str) -> Option<u32> {
     Some(value)
 }
 
-static FRENCH: AtomicBool = AtomicBool::new(false);
-
-/// The language to speak: rustyfiles', else Windows'. French, or English for all others.
+pub use crate::language::{french, korean, tr};
+/// The language to speak: rustyfiles', else Windows'. French, Korean or English for all others.
 pub fn speak(language: Option<&str>) {
-    let french = language.map_or_else(|| unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff == 0x0c, |l| l.starts_with("fr"));
-    FRENCH.store(french, Relaxed);
-}
-
-pub fn french() -> bool {
-    FRENCH.load(Relaxed)
-}
-
-/// An English text in the language spoken. (What has no translation stays, and so does what is no text of the program's.)
-pub fn tr(english: &str) -> &str {
-    static WORDS: OnceLock<HashMap<String, String>> = OnceLock::new();
-    let words = WORDS.get_or_init(|| {
-        let read = |s| serde_json::from_str::<HashMap<String, String>>(s).unwrap();
-        let mut all = read(include_str!("../bmw/fr.json"));
-        all.extend(read(include_str!("fr.json")));
-        all
-    });
-    if french() { words.get(english).map_or(english, String::as_str) } else { english.trim_end() }
+    crate::language::set(crate::language::select(language, || unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() }));
 }
 
 /// The file of a font of Windows', by its name there ("Arial (TrueType)").
