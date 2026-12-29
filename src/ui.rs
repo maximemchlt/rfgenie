@@ -448,9 +448,9 @@ impl Settings {
                     // (the fire's own colours are not used then)
                     ui.add_enabled_ui(!(keys[0] == "fire-color-1" && self.profile().on("fire-random-color")), |ui| {
                         ui.spacing_mut().interact_size = vec2(40.0, 28.0);
-                        for key in keys.iter().rev() {
+                        for (index, key) in keys.iter().enumerate().rev() {
                             let mut c = self.profile().color(key).map(|v| (v * 255.0).round() as u8);
-                            if ui.push_id(key, |ui| ui.color_edit_button_srgba_unmultiplied(&mut c)).inner.changed() {
+                            if ui.push_id(key, |ui| crate::color_swatch::show(ui, &mut c, tr(title), index, keys.len())).inner.changed() {
                                 self.set(key, json!(config::color_text(c.map(|v| v as f32 / 255.0))));
                             }
                         }
