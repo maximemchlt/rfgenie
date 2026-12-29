@@ -87,13 +87,23 @@ fn look_file() -> std::path::PathBuf {
 /// What rustyfiles says it looks like; without it (or for what it leaves out), its dark or light theme, as Windows is.
 fn look() -> Look {
     let file: Value = std::fs::read(look_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-    config::speak(file["language"].as_str());
     look_of(&file, config::dark())
 }
 
-/// Before any text is needed.
+/// The language rustyfiles asks its add-ons to speak, if it says one.
+fn look_language() -> Option<String> {
+    let file: Value = std::fs::read(look_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    file["language"].as_str().map(str::to_string)
+}
+
+/// Before any text is needed: rfgenie's own setting wins, "auto" follows rustyfiles, else Windows.
 pub fn speak() {
-    look();
+    let saved = Store::load().language;
+    if saved == "auto" {
+        config::speak(look_language().as_deref());
+    } else {
+        config::speak(Some(&saved));
+    }
 }
 
 fn look_of(file: &Value, windows_dark: bool) -> Look {
@@ -568,6 +578,30 @@ impl Settings {
                     }
                 }
             });
+            rule(ui, &look);
+            row(ui, &look, EDGE, "Language", "Choose the language of this window.", 170.0, |ui| {
+                let shown = match self.store.language.as_str() {
+                    "en" => "English",
+                    "fr" => "French",
+                    "zh" => "Chinese",
+                    _ => "Follow rustyfiles / Windows",
+                };
+                let choose = button(ui, &look, shown, None);
+                let picked = menu(&choose, |ui| {
+                    [("auto", "Follow rustyfiles / Windows"), ("en", "English"), ("fr", "French"), ("zh", "Chinese")]
+                        .into_iter()
+                        .fold(None, |p, (code, text)| if item(ui, &look, text, Some(self.store.language == code)) { Some(code) } else { p })
+                });
+                if let Some(Some(code)) = picked {
+                    if code == "auto" {
+                        config::speak(look_language().as_deref());
+                    } else {
+                        config::speak(Some(code));
+                    }
+                    self.store.language = code.into();
+                    self.dirty = true;
+                }
+            });
         });
         ui.add_space(24.0);
     }
@@ -1000,8 +1034,10 @@ fn fonts(wanted: &str) -> egui::FontDefinitions {
     let own = if variable { add("own", all.clone(), Some(400.0)) } else { named("").and_then(|p| add("own", p, None)) };
     let own_bold = if variable { add("own bold", all, Some(600.0)) } else { named(" Semibold").or_else(|| named(" Bold")).and_then(|p| add("own bold", p, None)) };
     let [plain, bold, signs, older, symbols, emoji] = ["segoeui.ttf", "seguisb.ttf", "SegoeIcons.ttf", "segmdl2.ttf", "seguisym.ttf", "seguiemj.ttf"].map(|n| add(n, folder.join(n), None));
-    let family = |first: Vec<Option<String>>| first.into_iter().chain([plain.clone(), symbols.clone(), emoji.clone()]).flatten().collect::<Vec<_>>();
-    let (words, strong, icons) = (family(vec![own.clone()]), family(vec![own_bold, own, bold]), family(vec![signs, older]));
+    // Deng (等线) is Windows' Chinese font: egui falls back to it for CJK glyphs that Segoe UI lacks.
+    let [zh, zh_bold] = ["Deng.ttf", "Dengb.ttf"].map(|n| add(n, folder.join(n), None));
+    let family = |first: Vec<Option<String>>| first.into_iter().chain([plain.clone(), zh.clone(), symbols.clone(), emoji.clone()]).flatten().collect::<Vec<_>>();
+    let (words, strong, icons) = (family(vec![own.clone()]), family(vec![own_bold, own, bold, zh_bold]), family(vec![signs, older]));
     f.families.insert(FontFamily::Monospace, words.clone());
     f.families.insert(FontFamily::Proportional, words);
     f.families.insert(FontFamily::Name("bold".into()), strong);
@@ -1084,10 +1120,11 @@ mod tests {
         assert!(look_of(&Value::Null, true).dark && !look_of(&Value::Null, false).dark);
     }
 
-    /// Every text that the window shows has its French.
+    /// Every text that the window shows has its French and Chinese.
     #[test]
     fn speaks_french() {
         let french: serde_json::Map<String, Value> = serde_json::from_str(include_str!("fr.json")).unwrap();
+        let chinese: serde_json::Map<String, Value> = serde_json::from_str(include_str!("zh.json")).unwrap();
         let source = include_str!("ui.rs").split("#[cfg(test)]").next().unwrap();
         for text in ANIMATIONS.iter().chain(&WINDOWS).chain(&SCHEMES).chain(&POWERS).chain(&PLANS) {
             assert!(french.contains_key(*text), "{text}");
@@ -1096,7 +1133,20 @@ mod tests {
             for part in source.split(start).skip(1) {
                 let text = part.split('"').next().unwrap();
                 assert!(text == "rfgenie" || french.contains_key(text), "{text}");
+                assert!(text == "rfgenie" || chinese.contains_key(text), "{text}");
             }
         }
+    }
+
+    #[test]
+    fn dictionaries_have_the_same_keys() {
+        let fr: serde_json::Map<String, Value> = serde_json::from_str(include_str!("fr.json")).unwrap();
+        let zh: serde_json::Map<String, Value> = serde_json::from_str(include_str!("zh.json")).unwrap();
+        let fr_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/fr.json")).unwrap();
+        let zh_effects: serde_json::Map<String, Value> = serde_json::from_str(include_str!("../bmw/zh.json")).unwrap();
+        assert_eq!(fr.len(), zh.len());
+        assert_eq!(fr_effects.len(), zh_effects.len());
+        for key in fr.keys() { assert!(zh.contains_key(key), "{key}"); }
+        for key in fr_effects.keys() { assert!(zh_effects.contains_key(key), "{key}"); }
     }
 }
